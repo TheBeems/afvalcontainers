@@ -972,7 +972,6 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
 
     const selectedHouses = houses.filter((house) => house.nearestContainerId === 'WH02');
     expect(selectedHouses.length).toBeGreaterThan(0);
-    expect(selectedHouses.some((house) => house.coverageStatus === 'over_275')).toBe(true);
     await expect(page.locator('.container-map-info')).toContainText(`Dichtstbijzijnde container voor ${selectedHouses.length.toLocaleString('nl-NL')} huizen.`);
 
     const originalMarkers = await getHouseMarkers(page);
@@ -991,8 +990,9 @@ for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 
     await page.locator('.container-marker-icon[title^="WH03 -"]').click();
     await expect(page.locator('#coverage-status')).toContainText('Geselecteerde container WH03');
     await expectCoverageCirclesFor('WH03');
-    const switchedHouseCount = houses.filter((house) => house.nearestContainerId === 'WH03').length;
-    await expect(page.locator('.container-map-info')).toContainText(`Dichtstbijzijnde container voor ${switchedHouseCount.toLocaleString('nl-NL')} huizen.`);
+    const switchedHouses = houses.filter((house) => house.nearestContainerId === 'WH03');
+    expect(switchedHouses.some((house) => house.coverageStatus === 'over_275')).toBe(true);
+    await expect(page.locator('.container-map-info')).toContainText(`Dichtstbijzijnde container voor ${switchedHouses.length.toLocaleString('nl-NL')} huizen.`);
     const switchedMarkers = await getHouseMarkers(page);
     expect(switchedMarkers.map((marker) => marker.id)).toEqual(originalMarkers.map((marker) => marker.id));
     expect(switchedMarkers.map((marker) => marker.color)).toEqual(originalMarkers.map((marker) => marker.color));

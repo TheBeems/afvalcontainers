@@ -454,20 +454,45 @@
   },
   {
     "id": "WH33",
-    "address": "Zuiderkruis 36",
-    "lat": 52.729898,
-    "lon": 4.74845,
-    "accuracy": "hvc import (exacte locatie)",
+    "address": "Oudevaart 44",
+    "lat": 52.716584,
+    "lon": 4.734056,
+    "accuracy": "handmatig bepaald (hoog, onzekerheid +/- 3m)",
     "streams": [
       {
         "type": "rest",
-        "status": "existing"
+        "status": "new"
       }
-    ],
-    "hvcContainerId": "81782"
+    ]
   },
   {
     "id": "WH34",
+    "address": "Dorpsstraat 177",
+    "lat": 52.721387,
+    "lon": 4.737854,
+    "accuracy": "indicatief (de exacte plek kan afwijken)",
+    "streams": [
+      {
+        "type": "rest",
+        "status": "new"
+      }
+    ]
+  },
+  {
+    "id": "WH35",
+    "address": "De Fuik 1A",
+    "lat": 52.731133,
+    "lon": 4.737747,
+    "accuracy": "indicatief (de exacte plek kan afwijken)",
+    "streams": [
+      {
+        "type": "rest",
+        "status": "new"
+      }
+    ]
+  },
+  {
+    "id": "WH36",
     "address": "Poolster 25",
     "lat": 52.730485,
     "lon": 4.750576,
@@ -481,16 +506,17 @@
     "hvcContainerId": "81783"
   },
   {
-    "id": "WH35",
-    "address": "Kruising Oudevaart-Bregweid",
-    "lat": 52.716584,
-    "lon": 4.734056,
-    "accuracy": "handmatig bepaald (hoog, onzekerheid +/- 3m)",
+    "id": "WH37",
+    "address": "Zuiderkruis 36",
+    "lat": 52.729898,
+    "lon": 4.74845,
+    "accuracy": "hvc import (exacte locatie)",
     "streams": [
       {
         "type": "rest",
-        "status": "new"
+        "status": "existing"
       }
-    ]
+    ],
+    "hvcContainerId": "81782"
   }
 ]
