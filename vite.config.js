@@ -6,6 +6,7 @@ export default defineConfig({
   publicDir: false,
   build: {
     outDir: '../dist',
+    rolldownOptions: { input: ['src/index.html', 'src/optimalisatie/index.html'] },
     emptyOutDir: true
   }
 });

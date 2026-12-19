@@ -104,3 +104,21 @@ Meer commando's, Playwright-instructies en de repositorystructuur staan in [Ontw
 De broncode valt onder de [MIT-licentie](LICENSE). De eigen datasamenstelling en analyses worden, voor zover daarop rechten van de projectauteur rusten, beschikbaar gesteld onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Afgeleide brongegevens behouden hun eigen voorwaarden, waaronder OpenStreetMap onder ODbL.
 
 Zie [DATA-LICENSE.md](DATA-LICENSE.md) voor de precieze afbakening en vereiste bronvermeldingen.
+
+## Theoretische spreiding in Warmenhuizen
+
+De [optimalisatiekaart](https://afvalcontainers-warmenhuizen.nl/optimalisatie/) gebruikt alle woonadressen uit `house-map.json` binnen de bebouwde kom. Bestaande openbare locaties voor restafval staan vast. Privécontainers en geplande locaties spelen geen rol. De uitkomst geldt voor 150 meter hemelsbreed op de bol van de dorpskaart. Looproutes, capaciteit en praktische plaatsbaarheid vallen buiten fase 1.
+
+Voor een nieuwe berekening na wijzigingen in adressen of openbare locaties volstaat een lokale Python-omgeving met NumPy en SciPy. Getest met Python 3.12, NumPy 2.5.5 en SciPy 1.18.1.
+
+```sh
+npm run generate:coverage-split
+OPENBLAS_NUM_THREADS=1 python3 scripts/optimize-warmenhuizen.py
+npm run check
+```
+
+De generator projecteert de adrespunten loodrecht op een lokaal vlak. Dit kan afstanden alleen verkorten. Hij onderzoekt de snijpunten van alle paren cirkels om de nog ongedekte adressen, plus de adressen zelf. Elke haalbare groep past ook in een cirkel rond zo'n kandidaat. De verzameling mogelijke middelpunten is immers de doorsnede van de cirkels rond de adressen. Bij verschillende middelpunten heeft een niet-lege doorsnede van deze even grote schijven een randpunt waar twee cirkels elkaar raken of snijden.
+
+Na het weglaten van deelverzamelingen zoekt een geheeltallig model het kleinste aantal cirkels. Het begint met een selectie van de adressen en voegt na elke stap alle gemiste punten toe. Daarna verschuift het de vrije middelpunten lokaal om de gemiddelde afstand te verkleinen. Het minimum geldt alleen voor het aantal locaties.
+
+In `data/places/warmenhuizen/optimal-cover.json` staan de middelpunten en een onafhankelijk controleerbare ondergrens. Een lineair programma kent positieve gewichten toe aan een deel van de ongedekte adressen. Bij iedere build controleert `scripts/build/optimization.mjs` hoeveel gewicht één cirkel maximaal kan bevatten, ook als het middelpunt vrij wordt gekozen. Het totale gewicht gedeeld door dit maximum, naar boven afgerond, is een ondergrens voor het aantal nieuwe locaties. De build controleert ook dat de gekozen locaties op de bol daadwerkelijk elk adres dekken en dat hun aantal gelijk is aan die ondergrens. De gewone build heeft geen Python nodig.

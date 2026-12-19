@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimale spreiding van restafvalcontainers in Warmenhuizen</title>
+  <meta name="description" content="Bekijk hoeveel openbare locaties nodig zijn om alle woonadressen in de bebouwde kom van Warmenhuizen binnen 150 meter hemelsbreed te bereiken.">
+  <link rel="canonical" href="https://afvalcontainers-warmenhuizen.nl/optimalisatie/">
+  <script type="module" src="./map.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../warmenhuizen/#kaart">
+      <svg viewBox="0 0 42 36" width="42" height="36" aria-hidden="true">
+        <circle cx="14" cy="21" r="13" stroke="#195db2" fill="#195db2" fill-opacity=".2"/>
+        <circle cx="27" cy="15" r="13" stroke="#008264" fill="#008264" fill-opacity=".2"/>
+        <circle cx="14" cy="21" r="3" fill="#195db2"/><circle cx="27" cy="15" r="3" fill="#008264"/>
+      </svg>
+      Warmenhuizen
+    </a>
+    <nav aria-label="Hoofdnavigatie">
+      <a href="../warmenhuizen/#kaart">Loopafstanden</a>
+      <a href="../analyses/">Analyses</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Fase 1 · Model C</div>
+      <h1>Spreiding van restafvalcontainers</h1>
+      <p>Hoeveel locaties zijn minimaal nodig als elk woonadres in de bebouwde kom op maximaal <strong>150 meter hemelsbreed</strong> van een container moet liggen?</p>
+      <div id="status" role="status">Kaart laden…</div>
+      <noscript>Schakel JavaScript in om de kaart te bekijken.</noscript>
+      <div class="equation" hidden>
+        <div><b id="fixed-count"></b>Bestaand</div><span>+</span>
+        <div><b id="added-count"></b>Nieuw</div><span>=</span>
+        <div><b id="total-count"></b>Locaties</div>
+      </div>
+      <p id="result"></p>
+      <p class="notice">Dit is een theoretisch model, los van de gemeenteplannen. Loopafstand en plaatsbaarheid zijn nog niet getoetst.</p>
+    </section>
+    <section class="map-area" aria-label="Kaart met containerlocaties">
+      <div id="map" aria-label="Interactieve kaart van Warmenhuizen"></div>
+      <button id="reset" type="button" disabled>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M1 6V1h5m4 0h5v5m0 4v5h-5m-4 0H1v-5"/>
+        </svg>Hele dorp
+      </button>
+    </section>
+    <section class="controls">
+      <fieldset disabled>
+        <legend>Op de kaart</legend>
+        <label><input id="fixed" type="checkbox" checked><i class="sample fixed"></i>Bestaande openbare locaties</label>
+        <label><input id="added" type="checkbox" checked><i class="sample added"></i>Nieuwe rekenpunten</label>
+        <label><input id="circles" type="checkbox" checked><i class="sample circle"></i>Cirkels van 150 meter</label>
+        <label for="addresses">Woonadressen</label>
+        <select id="addresses">
+          <option value="all">Alle woonadressen</option>
+          <option value="overlap">Alleen in meerdere cirkels</option>
+          <option value="outside">Alleen buiten bereik</option>
+          <option value="none">Verbergen</option>
+        </select>
+      </fieldset>
+      <p class="hint">Waar cirkels overlappen, is de kleur donkerder. Selecteer een locatie voor de aantallen per cirkel.</p>
+      <section aria-live="polite">
+        <h2>Bereik van de getoonde locaties</h2>
+        <div class="bar" aria-hidden="true"><div id="covered-bar"></div><div id="overlap-bar"></div></div>
+        <dl>
+          <div><dt><i class="dot one"></i>In één cirkel</dt><dd id="one">–</dd></div>
+          <div><dt><i class="dot overlap"></i>In meerdere cirkels</dt><dd id="overlap">–</dd></div>
+          <div><dt><i class="dot outside"></i>Buiten bereik</dt><dd id="outside">–</dd></div>
+          <div class="sum"><dt>Binnen 150 meter</dt><dd id="covered">–</dd></div>
+        </dl>
+      </section>
+      <details>
+        <summary>Hoe is dit berekend?</summary>
+        <p id="method"></p>
+        <p>De bestaande openbare restafvalcontainers blijven staan. Privécontainers en geplande locaties tellen niet mee. De berekening zoekt de kleinste combinatie van extra cirkels die alle overige woonadressen bereikt.</p>
+        <p id="distances"></p>
+        <p>De puntnummers horen alleen bij dit model. Een punt kan op een gebouw, in een tuin of in het water liggen. Er is nog geen rekening gehouden met de loopafstand van 275 meter, beschikbare ruimte, kabels, leidingen, bereikbaarheid of capaciteit. Eén locatie kan meerdere containers nodig hebben.</p>
+        <h3>Waarom kan het niet met minder?</h3>
+        <p id="proof"></p>
+        <p>Bronnen · BAG en BRT TOP10NL via PDOK, openbare locaties uit de <a href="../warmenhuizen/#kaart">dorpskaart</a>. <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Data onder CC BY 4.0</a>.</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>
