@@ -107,3 +107,10 @@ details { margin-top: 16px; }
 #north-btn { border-radius: 6px; margin: 10px 0; padding: 10px 14px; border: 0; background: var(--green); color: white; cursor: pointer; font-weight: 650; }
 #north-btn[hidden] { display: none; }
 #map .review2[title*="V27N"] { width: 34px; margin-left: -17px; border-radius: 9px; }
+#ground { margin-bottom: 20px; }
+#ground p { font-size: 14px; line-height: 1.5; }
+#map.ground-view .pin { visibility: hidden; }
+#map .pin[title*="V27N"] { width: 34px; margin-left: -17px; border-radius: 9px; }
+#ground caption { text-align: left; font-weight: 700; padding: 8px 0; }
+#ground th:first-child, #ground td:first-child { text-align: left; }
+#miss-label { display: block; font-size: 12px; }

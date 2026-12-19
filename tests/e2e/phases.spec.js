@@ -7,6 +7,34 @@ for (const width of [1280, 390]) {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
     await page.goto('/optimalisatie/fases/');
+    await expect(page.locator('#heading')).toContainText('Fase 9');
+    await expect(page.locator('#ground')).toBeVisible();
+    await expect(page.locator('#special')).toContainText('36,3% zonder toewijzing');
+    await expect(page.locator('#gap-rows tr').first()).toContainText('Beuninge');
+    await expect(page.locator('.pin')).toHaveCount(26);
+    await page.selectOption('#spot', '9');
+    await expect(page.locator('#advice')).toContainText('Gemeente Schagen');
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /R1.jpg/);
+    await expect(page.locator('#map.ground-view')).toBeVisible();
+    await expect.poll(() => page.locator('#map canvas').first().evaluate(canvas => {
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let area = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i] < 30 && pixels[i + 1] > 43 && pixels[i + 1] < 65 && pixels[i + 2] > 60 && pixels[i + 2] < 85 && pixels[i + 3] > 230) area++;
+      }
+      return area;
+    })).toBeGreaterThan(100);
+    await page.selectOption('#scenario', '1');
+    await expect(page.locator('.pin')).toHaveCount(33);
+    await expect(page.locator('#special')).toContainText('20,1% zonder toewijzing');
+    await expect(page.locator('#gap-rows tr').first()).toContainText('Dorpsstraat');
+    await page.click('#north-btn');
+    await expect(page.locator('#advice')).toContainText('WMH00 H 1310');
+    await expect(page.locator('#finding')).toContainText('nutsrecht');
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /Noord.jpg/);
+    await page.click('#reset');
+    await expect(page.locator('#map.ground-view')).toHaveCount(0);
+    await page.click('#steps a[href="#8"]');
     await expect(page.locator('#heading')).toContainText('Fase 8');
     await expect(page.locator('.pin.review0')).toHaveCount(14);
     await expect(page.locator('.pin.review1')).toHaveCount(7);

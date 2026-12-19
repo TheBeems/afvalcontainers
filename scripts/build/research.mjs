@@ -4,10 +4,30 @@ import { join } from 'node:path';
 export async function checkResearch(dir) {
   const catalog = JSON.parse(await readFile(join(dir, 'locations.json'), 'utf8'));
   const keys = new Set(['label', 'fixed', 'lat', 'lon', 'name', 'building', 'high', 'flags', 'load', 'assigned', 'unique', 'alone', 'band', 'near25', 'streetCheck']);
-  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8']) {
+  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9']) {
     if (!catalog[stage]?.length) throw new Error('Missing phase ' + stage);
     for (const info of catalog[stage]) {
       const { points, sites, total, miss, far } = info;
+      if (stage === '9') {
+        const reviews = catalog['9'][0].reviews;
+        const added = points.filter(p => !p.fixed);
+        if (total !== 2574 || info.units !== sites || new Set(points.map(p => p.label)).size !== sites ||
+            miss !== info.distance + info.pass + info.capacity + 4 || far > info.distance ||
+            info.rights !== added.filter(p => reviews[p.label]?.rights).length ||
+            points.some(p => !Number.isInteger(p.assigned) || p.assigned < 1 || p.assigned > 100)) {
+          throw new Error('Check phase 9 coverage and capacity');
+        }
+        for (const p of added) {
+          const r = reviews[p.label];
+          if (!r?.parcel || !r.plot.length || r.space.length !== 4 || r.truck.length !== 4 ||
+              r.approach.length < 4 || r.road < 0.25 || r.boundary < 0.09 || r.tree < 5 ||
+              r.building < 3 || r.junction < 10 || !r.bounds.every(Number.isFinite) ||
+              r.access[0] !== p.lat || r.access[1] !== p.lon ||
+              (info === catalog['9'][0] && r.rights)) throw new Error('Check footprint ' + p.label);
+          const photo = await readFile(join(dir, 'aerial', p.label + '.jpg'));
+          if (photo.readUInt16BE() !== 0xffd8) throw new Error('Missing photo ' + p.label);
+        }
+      }
       if (stage === '8') {
         const reviews = catalog['8'][0].reviews;
         if (catalog['8'].length !== 4 || !Number.isInteger(info.detour) || !Number.isFinite(info.maxExtra) ||
@@ -47,7 +67,7 @@ export async function checkResearch(dir) {
       for (const [field, capacity] of [['load', info.raw], ['assigned', info.units]]) {
         const sum = points.reduce((n, p) => n + p[field], 0);
         const units = points.reduce((n, p) => n + Math.max(1, Math.ceil(p[field] / 100)), 0);
-        if (sum !== total || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
+        if (sum !== (stage === '9' ? total - miss : total) || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
       }
     }
   }

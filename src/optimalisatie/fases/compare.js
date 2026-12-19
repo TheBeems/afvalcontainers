@@ -15,7 +15,8 @@ const stages = [
   ['5', 'Maatwerk aan huis', 'Wat als enkele woningen hun grijze bak houden? De gekozen adressen zijn een rekenvoorbeeld.'],
   ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond telt vanaf fase 7 mee.'],
   ['7', 'Wat ligt er onder de grond?', 'De kleur van elk nieuw punt toont de afstand tot de dichtstbijzijnde openbare kaartlijn voor stroom, gas of riolering. De werkelijke ligging en diepte zijn onzeker.'],
-  ['8', 'Ruimte, verkeer en looproutes', 'V27 op de doorgaande weg vervalt. V27N ligt in de berm bij de Oudevaart, op basis van de schets van WH22. Selecteer het punt voor de luchtfoto en de verkeerstoets.']
+  ['8', 'Ruimte, verkeer en looproutes', 'V27 op de doorgaande weg vervalt. V27N ligt in de berm bij de Oudevaart, op basis van de schets van WH22. Selecteer het punt voor de luchtfoto en de verkeerstoets.'],
+  ['9', 'Ruimte op gemeentegrond', 'Alle nieuwe vakken liggen volgens de kaarten volledig op gemeentegrond, buiten rijbaan en erf. Kies een punt om het vak en de toegang op de luchtfoto te zien.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -32,7 +33,7 @@ const markers = [];
 
 const bands = ['tot en met 2 m', 'meer dan 2 t/m 5 m', 'meer dan 5 m'];
 const pos = p => [p.lat, p.lon];
-const siteName = p => (p.label.startsWith('WH') ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
+const siteName = p => p.label === 'Noord' ? 'V27N · Oudevaart bij de Nijverheidsstraat' : (p.label.startsWith('WH') ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
 const balanced = () => reviewing() || el('balance').checked;
 
 async function get(url) {
@@ -43,8 +44,9 @@ async function get(url) {
 
 const photoLayers = L.layerGroup().addTo(map);
 const statusNames = ['Ander punt zoeken', 'Boom binnen 5 m', 'Ter plaatse toetsen'];
-const reviewing = () => catalog['8'].includes(current);
-const reviewFor = p => reviewing() ? catalog['8'][0].reviews[p.label] : null;
+const phase9 = () => catalog['9'].includes(current);
+const reviewing = () => phase9() || catalog['8'].includes(current);
+const reviewFor = p => phase9() ? catalog['9'][0].reviews[p.label] : reviewing() ? catalog['8'][0].reviews[p.label] : null;
 const aerialUrl = label => '../../data/research/aerial/' + label + '.jpg';
 
 function clearPhoto() {
@@ -52,13 +54,14 @@ function clearPhoto() {
   el('field').hidden = true;
   el('photo-error').hidden = true;
   el('alternate').checked = false;
-  el('map').classList.remove('aerial');
+  el('map').classList.remove('aerial', 'ground-view');
 }
 
 function drawPhoto(p, r, alternative) {
   photoLayers.clearLayers();
   el('photo-error').hidden = true;
   el('map').classList.add('aerial');
+  el('map').classList.toggle('ground-view', !!r.space);
   const center = r.access;
   const [west, south, east, north] = r.bounds;
   const label = p.label === 'V27N' ? 'N27' : alternative ? p.label.replace('V', 'A') : p.label;
@@ -70,10 +73,15 @@ function drawPhoto(p, r, alternative) {
   photo.addTo(photoLayers);
   const line = { interactive: false, weight: 2 };
   if (el('outlines').checked) {
+    if (r.plot) L.polygon(r.plot, { ...line, color: '#56ffac', fillOpacity: .15 }).addTo(photoLayers);
     for (const coords of r.paths) L.polygon(coords, { ...line, color: '#64f2ff', fillOpacity: .32 }).addTo(photoLayers);
     for (const coords of r.parcels) L.polyline(coords, { ...line, color: '#fff', dashArray: '6 5' }).addTo(photoLayers);
     for (const point of r.trees) L.circleMarker(point, { ...line, color: '#143727', fillColor: '#a5ff69', fillOpacity: 1, radius: 5 }).addTo(photoLayers);
     L.polygon(r.truck, { ...line, color: '#ffbd55', fillOpacity: .32 }).addTo(photoLayers);
+  }
+  if (r.space) {
+    L.polygon(r.approach, { ...line, color: '#fc8cff', fillOpacity: .5 }).addTo(photoLayers);
+    L.polygon(r.space, { ...line, weight: 2.5, color: '#fff', fillColor: '#103245', fillOpacity: .95 }).addTo(photoLayers);
   }
   L.circle(center, { ...line, radius: 5, color: '#fff300', fill: false }).addTo(photoLayers);
   if (alternative) L.circleMarker(center, { ...line, radius: 7, color: 'white', fillColor: '#512da8', fillOpacity: 1 }).addTo(photoLayers);
@@ -93,6 +101,18 @@ function showLocation(p) {
   el('field').hidden = false;
   el('alternate-wrap').hidden = current !== catalog['8'][0] || !original.alternative;
   el('field-name').textContent = alt ? 'Alternatief · ' + r.street : siteName(p);
+  el('space-key').hidden = !r.space;
+  if (r.space) {
+    el('advice').textContent = 'Gemeente Schagen · ' + r.parcel;
+    el('finding').textContent = r.note;
+    el('terrain').textContent = 'Vanaf de vakrand tot de rijbaan ' + meters(r.road) + ', tot de perceelgrens ' + meters(r.boundary) +
+      ' en tot het gebouw ' + meters(r.building) + '. Dichtstbijzijnde boom vanaf het midden op ' + meters(r.tree) + '.';
+    el('walking').textContent = 'Bedieningsruimte van 1,50 × 1,50 m. Vanaf het midden daarvan is het ' + meters(r.path) + ' tot het voetpad. Controleer de verharding en het hoogteverschil.';
+    el('traffic').textContent = 'Het proefvak voor de wagen past. De dichtstbijzijnde wegsplitsing ligt op ' + meters(r.junction) + ' van het midden van het proefvak. Beoordeel de oversteek en het zicht bij het legen.';
+    el('service-info').textContent = p.assigned + ' adressen bij één bak. Controleer de plek met HVC, gemeente en bewoners.';
+    drawPhoto(p, r, false);
+    return;
+  }
   el('advice').textContent = alt ? meters(r.shift) + ' verplaatst · afzonderlijk getest' : statusNames[r.status];
   el('finding').textContent = r.note;
   el('terrain').textContent = 'Kaartvlak · ' + r.surface + '. Boom op ' + meters(r.tree) +
@@ -130,8 +150,29 @@ function choosePoint(i) {
 function showReview() {
   const active = reviewing();
   el('purple-key').hidden = active;
-  el('north-btn').hidden = !active || current.sites !== 36;
-  el('review').hidden = el('review-key').hidden = !active;
+  el('north-btn').hidden = !current.points.some(p => ['V27N', 'Noord'].includes(p.label));
+  el('review').hidden = el('review-key').hidden = !active || phase9();
+  el('ground').hidden = !phase9();
+  if (phase9()) {
+    el('balance-wrap').hidden = el('ghost-wrap').hidden = el('delta').hidden = true;
+    el('new-key').hidden = false;
+    el('capacity').textContent = current.units + ' bakken · maximaal 100 adressen per bak · gemiddeld ' + meters(current.balancedAvg) + ' lopen bij toewijzing';
+    const share = (100 * current.miss / current.total).toFixed(1).replace('.', ',');
+    el('special').textContent = share + '% zonder toewijzing. De eerdere 1% is alleen een vergelijking. ' +
+      current.distance + ' halen de twee afstanden niet bij dezelfde locatie, ' + current.pass +
+      ' vallen af door de pas en ' + current.capacity + ' door capaciteit. Vier adressen houden in het model de grijze bak.';
+    el('coverage').textContent = fmt(current.total - current.miss) + ' van ' + fmt(current.total) + ' toegewezen binnen beide grenzen. Van de ' +
+      fmt(current.total - 4) + ' onderzochte routes zijn er ' + current.far + ' langer dan 275 m.';
+    el('gap-rows').replaceChildren();
+    for (const [name, count] of current.gaps) {
+      const row = el('gap-rows').insertRow();
+      row.insertCell().textContent = name;
+      row.insertCell().textContent = fmt(count);
+    }
+    el('ground-result').textContent = (current.rights ? current.rights + ' nieuwe plekken vragen controle van een nutsrecht. ' : '') +
+      'Alle ingetekende parkeervakken blijven vrij. ' + current.detour + ' adressen lopen meer dan 50 m extra.';
+    return;
+  }
   if (!active) return;
   if (current.sites === 35) el('change').textContent = 'In deze variant vervallen zowel het oude punt op de kruising als het nieuwe noordpunt bij WH22. Kies een punt om de luchtfoto te zien.';
   el('new-key').hidden = true;
@@ -179,8 +220,8 @@ function drawSites() {
     const title = siteName(p) + (review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
-    const label = el('loads').checked ? String(amount) : p.label === 'V27N' ? '27N' : p.fixed ? p.label : p.label.replace(/^WH/, '');
-    const icon = L.divIcon({ className: 'pin ' + kind + (review ? ' review' + review.status : p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
+    const label = el('loads').checked ? String(amount) : p.label === 'V27N' || p.label === 'Noord' ? '27N' : p.fixed ? p.label : p.label.replace(/^WH/, '');
+    const icon = L.divIcon({ className: 'pin ' + kind + (review && !phase9() ? ' review' + review.status : p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
     const marker = L.marker(pos(p), { title, icon }).addTo(layers.sites);
     marker.getElement().dataset.short = el('loads').checked ? label : label.slice(-2);
     markers.push(marker);
@@ -319,6 +360,7 @@ function showSummary(stage, variant) {
   el('total').textContent = info.sites;
   el('added').textContent = current.points.filter(p => !p.fixed).length;
   el('miss').textContent = info.miss;
+  el('miss-label').textContent = phase9() ? 'Niet toegewezen' : 'Uitzonderingen';
   el('coverage').textContent = fmt(info.total - info.miss) + ' van ' + fmt(info.total) +
     (info.far == null ? ' binnen 150 m' : ' binnen beide grenzen · ' + info.far + ' verder dan 275 m lopen');
   const compare = id === '6' || id === '7';
@@ -353,7 +395,7 @@ function changeStage() {
   const options = catalog[stages[stage][0]];
   const variant = Number.isInteger(+number) && options[+number] ? +number : 0;
   const resetView = current && reviewing();
-  const selected = resetView ? el('spot').value : '';
+  const selected = resetView ? current.points[el('spot').value]?.label : null;
   current = options[variant];
   if (resetView || reviewing()) reset();
   previous = catalog[stages[stage - 1]?.[0]]?.[0];
@@ -366,7 +408,8 @@ function changeStage() {
   showSummary(stage, variant);
   display();
   drawGhost();
-  if (reviewing() && selected !== '' && current.points[selected]) choosePoint(selected);
+  const index = current.points.findIndex(p => p.label === selected);
+  if (reviewing() && index >= 0) choosePoint(index);
   el('summary').hidden = false;
   el('status').hidden = true;
 }
@@ -397,7 +440,7 @@ async function start() {
   for (const id of ['alternate', 'outlines']) {
     el(id).onchange = () => showLocation(current.points[el('spot').value]);
   }
-  el('north-btn').onclick = () => choosePoint(current.points.findIndex(p => p.label === 'V27N'));
+  el('north-btn').onclick = () => choosePoint(current.points.findIndex(p => ['V27N', 'Noord'].includes(p.label)));
   el('spot').onchange = () => {
     const index = el('spot').value;
     if (index === '') return reset();
