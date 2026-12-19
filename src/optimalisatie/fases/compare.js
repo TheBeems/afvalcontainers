@@ -12,7 +12,8 @@ const stages = [
   ['3b', 'Maximaal 1% uitzonderingen', 'We laten maximaal 25 adressen buiten één of beide grenzen vallen. De eerste indeling houdt de loopafstand voor iedereen binnen 275 meter.'],
   ['3c', 'De Huisweid buiten de telling', 'Zeven adressen houden in dit scenario de grijze bak. De eerste twee indelingen houden ook het geschatte terrein vrij van nieuwe punten.'],
   ['4', 'Ruimte en capaciteit', 'We zoeken naast de rijbaan, met afstand tot ingetekende gebouwen en obstakels. Vergelijk ook wat er gebeurt als punt 3 bij De Fuik vervalt.'],
-  ['5', 'Maatwerk aan huis', 'Wat als enkele woningen hun grijze bak houden? De gekozen adressen zijn een rekenvoorbeeld.']
+  ['5', 'Maatwerk aan huis', 'Wat als enkele woningen hun grijze bak houden? De gekozen adressen zijn een rekenvoorbeeld.'],
+  ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond is nog niet getoetst.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -27,7 +28,7 @@ let catalog, current, previous, bounds;
 const markers = [];
 
 const pos = p => [p.lat, p.lon];
-const siteName = p => (p.fixed ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
+const siteName = p => (p.label.startsWith('WH') ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
 const balanced = () => el('balance').checked;
 
 async function get(url) {
@@ -60,7 +61,7 @@ function drawSites() {
     const title = siteName(p);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
-    const label = el('loads').checked ? String(amount) : p.label;
+    const label = el('loads').checked ? String(amount) : p.fixed ? p.label : p.label.replace(/^WH/, '');
     const icon = L.divIcon({ className: 'pin ' + kind, html: escapeHtml(label), iconSize: null });
     const marker = L.marker(pos(p), { title, icon }).addTo(layers.sites);
     marker.getElement().dataset.short = el('loads').checked ? label : label.slice(-2);
@@ -70,6 +71,7 @@ function drawSites() {
     const lines = [fmt(amount) + ' toegewezen adressen'];
     if (current.units) lines.push(Math.max(1, Math.ceil(amount / 100)) + ' × capaciteit voor 100 adressen');
     if (p.flags) lines.push('Gebouw ' + meters(p.building) + ' · hoog object ' + meters(p.high), ...p.flags);
+    if (p.unique != null) lines.push('Bij vervallen zonder vervanging', p.unique + ' extra buiten de eisen', p.alone + ' extra boven 275 m lopen', 'Ondergrond nog te toetsen');
     marker.bindPopup('<strong>' + escapeHtml(title) + '</strong><br>' + lines.map(escapeHtml).join('<br>'));
   });
   layers.circles.eachLayer(layer => layer.bringToBack());
@@ -117,10 +119,33 @@ function describeSpecial(info) {
     (count / total).toLocaleString('nl-NL', { style: 'percent', minimumFractionDigits: 2 }) + ').';
 }
 
+function comparePlans() {
+  const section = el('comparison');
+  section.hidden = !catalog['6'].includes(current);
+  if (section.hidden) return;
+  el('group').textContent = fmt(current.total) + ' adressen · ' + (balanced() ? 'met' : 'zonder') + ' herverdeling';
+  el('plans').replaceChildren();
+  catalog['6'].forEach((plan, i) => {
+    if (plan.total !== current.total) return;
+    const row = el('plans').insertRow();
+    const link = document.createElement('a');
+    link.textContent = plan.label.split(' · ')[0];
+    link.href = i ? '#6-' + i : '#6';
+    row.insertCell().append(link);
+    if (plan === current) {
+      row.classList.add('active');
+      link.setAttribute('aria-current', 'true');
+    }
+    for (const n of [plan.sites, plan.miss, plan.far, balanced() ? plan.units : plan.raw]) row.insertCell().textContent = fmt(n);
+  });
+}
+
 function display() {
+  comparePlans();
   estimate();
   const info = current;
   el('capacity').textContent = [
+    info.mean != null ? 'Gemiddeld ' + meters(balanced() ? info.balancedAvg : info.avg) + ' na toewijzing' : '',
     info.longest != null ? 'Langste route ' + meters(info.longest) : '',
     info.units ? (balanced() ? info.units : info.raw) + ' containers bij maximaal 100 adressen per bak' : ''
   ].filter(Boolean).join(' · ');
@@ -139,14 +164,21 @@ function showSummary(stage, variant) {
   el('miss').textContent = info.miss;
   el('coverage').textContent = fmt(info.total - info.miss) + ' van ' + fmt(info.total) +
     (info.far == null ? ' binnen 150 m' : ' binnen beide grenzen · ' + info.far + ' verder dan 275 m lopen');
-  el('special').textContent = describeSpecial(info);
+  const compare = id === '6';
+  const reference = compare ? previous.label.split(' · ')[0] : 'Vorige fase';
+  el('ghost-key').textContent = reference;
+  el('ghost-label').textContent = (compare ? reference : 'Vorige locaties') + ' tonen in paars';
+  el('special').textContent = compare
+    ? 'Kortste looproute gemiddeld ' + meters(info.mean) + '. Voor 95% hoogstens ' + meters(info.p95) + '. ' +
+      (info.total === catalog['5'][0].total ? 'Inclusief vier grijze bakken vallen ' + (info.miss + 4) + ' van ' + fmt(info.total + 4) + ' buiten de telling of de eisen.' : 'Alleen De Huisweid is uitgesloten.')
+    : describeSpecial(info);
   el('scenario').replaceChildren(...catalog[id].map((s, i) => new Option(s.label, i)));
   el('scenario').value = variant;
   el('scenario').disabled = catalog[id].length === 1;
   el('ghost-wrap').hidden = !previous;
   el('delta').hidden = !previous;
   if (previous) {
-    el('delta').textContent = 'T.o.v. fase ' + stages[stage - 1][0] + ' (eerste indeling) · ' +
+    el('delta').textContent = 'T.o.v. ' + (compare ? reference : 'fase ' + stages[stage - 1][0] + ' (eerste indeling)') + ' · ' +
       signed(info.sites - previous.sites) + (Math.abs(info.sites - previous.sites) === 1 ? ' locatie · ' : ' locaties · ') +
       signed(info.miss - previous.miss) + (Math.abs(info.miss - previous.miss) === 1 ? ' uitzondering' : ' uitzonderingen');
   }
@@ -165,6 +197,10 @@ function changeStage() {
   const variant = Number.isInteger(+number) && options[+number] ? +number : 0;
   current = options[variant];
   previous = catalog[stages[stage - 1]?.[0]]?.[0];
+  if (stages[stage][0] === '6') {
+    const group = options.filter(plan => plan.total === current.total);
+    previous = current === group[2] ? group[0] : group[2];
+  }
   map.closePopup();
   showSummary(stage, variant);
   display();

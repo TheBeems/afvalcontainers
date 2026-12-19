@@ -56,3 +56,11 @@ details { margin-top: 16px; }
 }#status { color: #155e62; }
 #summary select { max-width: 100%; }
 #steps a { min-height: 36px; }
+
+#comparison { margin-bottom: 20px; }
+#comparison caption { text-align: left; margin: 6px 0; }
+#comparison table { font-size: 12px; }
+#comparison a { overflow-wrap: anywhere; }
+#comparison td:first-child a { display: block; padding-block: 4px; }
+#comparison summary { font-size: 14px; }
+#comparison th { overflow-wrap: anywhere; }

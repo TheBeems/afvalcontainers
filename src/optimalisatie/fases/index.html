@@ -37,7 +37,7 @@
         <p id="capacity"></p>
         <label id="balance-wrap" hidden><input type="checkbox" id="balance" checked>Adressen herverdelen over locaties</label>
         <p id="special" class="notice"></p>
-        <label id="ghost-wrap"><input type="checkbox" id="ghost">Vorige locaties tonen in paars</label>
+        <label id="ghost-wrap"><input type="checkbox" id="ghost"><span id="ghost-label">Vorige locaties tonen in paars</span></label>
         <p class="notice" id="delta"></p>
         <label for="spot">Bekijk een locatie</label>
         <select id="spot"></select>
@@ -48,14 +48,35 @@
       <button id="reset" type="button">Hele dorp</button>
       <div id="legend">
         <span><i class="fixed"></i>Bestaand</span><span><i class="added"></i>Nieuw</span>
-        <span><i class="purple"></i>Vorige fase</span>
+        <span><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
       </div>
     </section>
     <section class="controls">
+      <section id="comparison" hidden>
+        <h2>Drie plannen naast elkaar</h2>
+        <table>
+          <caption id="group"></caption>
+          <thead><tr><th>Plan</th><th>Plekken</th><th>Buiten eisen</th><th>&gt;275 m</th><th>Bakken</th></tr></thead>
+          <tbody id="plans"></tbody>
+        </table>
+        <p class="notice">Kies een plan in de tabel. De bakken zijn een capaciteitsproef bij 100 adressen per bak. Kosten voor aanleg, verleggingen en inzameling zijn onbekend.</p>
+        <details>
+          <summary>Welke locaties tellen mee?</summary>
+          <p>We reconstrueren de <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">voorlopige lijst van Schagen</a> met de kaartpunten van deze website. Dat zijn 21 nieuwe openbare restafvalplekken en 9 bestaande. WH26 en WH27 tellen één keer mee. WH31 en WH32 zijn alleen voor GFE.</p>
+          <p>De tweede variant voegt WH33, WH34 en WH35 uit ons dossier toe. WH34 en WH35 zijn indicatief. De berekeningen zijn van ons. Ze geven geen officiële gemeentelijke afstanden of aantallen bakken.</p>
+          <p>De Huisweid blijft in alle drie buiten beschouwing. Bij 4 thuis houden vier extra adressen aan De Fuik en de Veilingweg een grijze bak. De overige varianten rekenen deze vier mee. Het eigen plan gebruikt steeds de punten van fase 5.</p>
+        </details>
+        <details>
+          <summary>Wat als er een leiding ligt?</summary>
+          <p>De ondergrond is nog nergens in dit onderzoek gecontroleerd. Klik op een nieuw punt om te zien hoeveel extra adressen buiten bereik raken als die plek wegvalt.</p>
+          <p>Voor alle 26 nieuwe punten van het eigen plan vonden we afzonderlijk een uitwijkplek op 5 tot 25 m met maximaal 37 bakken, hoogstens 1% uitzonderingen inclusief vier thuis en geen route boven 275 m voor de overige adressen. Bij meerdere wijzigingen moet de combinatie opnieuw worden getoetst.</p>
+          <p>Vraag gemeente en HVC de put en werkruimte te controleren op kabels, leidingen, riool, huisaansluitingen en boomwortels. Zie de <a href="https://www.schagen.nl/sites/default/files/2024-02/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202_0.pdf#page=47">leidraad van Schagen</a> en het <a href="https://www.kadaster.nl/zakelijk/producten/graafwerk/orientatieverzoek">KLIC-oriëntatieverzoek</a>.</p>
+        </details>
+      </section>
       <h2>Op de kaart</h2>
       <label><input id="circles" type="checkbox" checked>Cirkels van 150 meter</label>
       <label><input id="loads" type="checkbox">Aantal adressen op de kaart</label>
-      <p class="notice">Klik op een locatie voor de aantallen. De gestreepte paarse ringen tonen de rekenpunten uit de vorige fase. Punten kunnen samenvallen.</p>
+      <p class="notice">Klik op een locatie voor de aantallen. De gestreepte paarse ringen tonen de rekenpunten van de vergelijking. Punten kunnen samenvallen.</p>
       <details open>
         <summary>Alle fasen op een rij</summary>
         <table>
@@ -79,7 +100,7 @@
       </details>
       <details>
         <summary>Wat is berekend?</summary>
-        <p>De negen bestaande openbare locaties blijven staan. Privécontainers en de nieuwe gemeenteplannen tellen niet mee. De nummers van nieuwe punten gelden per indeling.</p>
+        <p>De negen bestaande openbare locaties blijven staan. Privécontainers tellen nooit mee. Alleen fase 6 toont ook de gemeentelijke voorstellen. De nummers van nieuwe punten gelden per indeling.</p>
         <p>Vanaf fase 2 moet dezelfde plek binnen 150 meter hemelsbreed én 275 meter lopen liggen. Een adres telt hooguit één keer als uitzondering.</p>
         <p>De gemeente rekent vanaf de perceelgrens. Hier gebruiken we BAG-woonpunten. Rechte aansluitstukken zijn schattingen. In fase 2 volgt de route een punt binnen de straal, ook als een punt daarbuiten sneller bereikbaar is. De 1% marge is een onderzoeksscenario. De werkelijke toegankelijkheid, eigendom, vrije ruimte, kabels en leidingen moeten nog worden gecontroleerd.</p>
         <p>De capaciteitsproef rekent met maximaal 100 adressen per bak. Bij herverdeling kunnen routes veranderen. Of toewijzing mogelijk is en hoeveel bakken werkelijk nodig zijn hangt ook af van gebruik en lediging.</p>

@@ -7,6 +7,25 @@ for (const width of [1280, 390]) {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
     await page.goto('/optimalisatie/fases/');
+    await expect(page.locator('#heading')).toContainText('Fase 6');
+    await expect(page.locator('#plans tr')).toHaveCount(3);
+    await expect(page.locator('#ghost-key')).toHaveText('Eigen plan');
+    for (const [i, sites, miss, far, units] of [[0,30,511,240,34],[1,33,402,134,36],[2,35,20,0,37],[3,30,515,244,34],[4,33,406,138,36],[5,35,24,4,37]]) {
+      await page.locator('#scenario').selectOption(String(i));
+      await expect(page.locator('#miss')).toHaveText(String(miss));
+      await expect(page.locator('#coverage')).toContainText(far + ' verder');
+      await expect(page.locator('#capacity')).toContainText(units + ' containers');
+      await expect(page.locator('.pin')).toHaveCount(sites);
+      await expect(page.locator('.pin.fixed')).toHaveCount(9);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.locator('#plans a').first().click();
+    await expect(page.locator('#miss')).toHaveText('515');
+    await page.locator('#spot').selectOption('9');
+    await expect(page.locator('.leaflet-popup-content')).toContainText('Ondergrond nog te toetsen');
+    await page.click('#reset');
+    await page.click('#steps a[href="#5"]');
+    await expect(page.locator('#comparison')).toBeHidden();
     await expect(page.locator('#heading')).toContainText('Fase 5');
     await expect(page.locator('#special')).toContainText('24 van 2.574');
     await expect(page.locator('#capacity')).toContainText('37 containers');
