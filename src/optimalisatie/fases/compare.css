@@ -75,3 +75,35 @@ details { margin-top: 16px; }
 #screening td a { display: block; padding-block: 4px; }
 #screening th { overflow-wrap: anywhere; }
 #sensitivity { padding: 10px 12px; background: #f1f5f6; border-radius: 6px; }
+#review-key:not([hidden]) { display: flex; flex-wrap: wrap; gap: 5px 12px; }
+#legend .review0, .pin.review0 { background: #ad2033; }
+#legend .review1, .pin.review1 { background: #965000; }
+#legend .review2, .pin.review2 { background: #554678; }
+#field { margin-top: 12px; background: #f1f5f6; padding: 12px; border-radius: 8px; }
+#field h2 { font-size: 17px; }
+#field p, #field label, #review p, #review caption { font-size: 14px; line-height: 1.45; }
+#field p, #review p { margin: 8px 0; }
+#field label { display: flex; align-items: center; gap: 6px; }
+#field label[hidden] { display: none; }
+#review { margin-bottom: 20px; }
+#review caption { text-align: left; margin-bottom: 4px; }
+#review th { overflow-wrap: anywhere; }
+#map.aerial .leaflet-image-layer { image-rendering: auto; }
+#map.aerial + #reset + #legend { display: none; }
+#steps a { min-width: 0; }
+@media (max-width: 480px) {
+  #steps { gap: 3px; }
+  #review table { font-size: 12px; }
+  #review-key:not([hidden]) { gap: 4px 8px; }
+}
+
+#field { scroll-margin-block: 80px 16px; }
+@media (max-width: 800px) {
+  #field p { font-size: 13px; }
+  #field h2 { margin: 4px 0; }
+  #field #finding { font-weight: 550; }
+}
+
+#north-btn { border-radius: 6px; margin: 10px 0; padding: 10px 14px; border: 0; background: var(--green); color: white; cursor: pointer; font-weight: 650; }
+#north-btn[hidden] { display: none; }
+#map .review2[title*="V27N"] { width: 34px; margin-left: -17px; border-radius: 9px; }

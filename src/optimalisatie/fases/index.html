@@ -41,6 +41,20 @@
         <p class="notice" id="delta"></p>
         <label for="spot">Bekijk een locatie</label>
         <select id="spot"></select>
+        <button type="button" id="north-btn" hidden>Bekijk V27N bij de Oudevaart</button>
+        <section id="field" hidden aria-live="polite">
+          <h2 id="field-name"></h2>
+          <strong id="advice"></strong>
+          <p id="finding"></p>
+          <label id="alternate-wrap"><input type="checkbox" id="alternate">Bekijk het afzonderlijke alternatief</label>
+          <label><input type="checkbox" id="outlines" checked>Toon de kaartlagen op de foto</label>
+          <p class="notice">Geel is 5 m rond het punt. Oranje is het proefvak voor de wagen. Blauw is voetpad, groen is boom en wit gestreept is perceelgrens.</p>
+          <p id="photo-error" role="alert" hidden>Luchtfoto niet geladen. De kaartlagen blijven beschikbaar.</p>
+          <p id="service-info"></p>
+          <p id="walking"></p>
+          <p id="traffic"></p>
+          <p id="terrain"></p>
+        </section>
       </div>
     </section>
     <section class="map-area" aria-label="Vergelijkingskaart">
@@ -48,11 +62,36 @@
       <button id="reset" type="button">Hele dorp</button>
       <div id="legend">
         <span><i class="fixed"></i>Bestaand</span><span id="new-key"><i class="added"></i>Nieuw</span>
+        <span id="review-key" hidden><span><i class="review0"></i>Ander punt zoeken</span><span><i class="review1"></i>Boom dichtbij</span><span><i class="review2"></i>Veldcontrole</span></span>
         <span id="bands" hidden><span><i class="band0"></i>≤ 2 m</span><span><i class="band1"></i>&gt; 2 t/m 5 m</span><span><i class="band2"></i>&gt; 5 m</span></span>
-        <span><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
+        <span id="purple-key"><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
       </div>
     </section>
     <section class="controls">
+      <section id="review" hidden>
+        <h2>Wat betekent dit voor bewoners?</h2>
+        <p>V27 uit fase 7 ligt op de doorgaande weg bij de haaientanden. Dit punt is uitgesloten. De noordelijke variant volgt de grasstrook op <a href="https://www.schagen.nl/sites/default/files/2026-04/bewonersboekje-warmenhuizen.pdf#page=19">de concepttekening van WH22 op pagina 19</a>. De ingetekende plek is een benadering. De oudere handmatig ingevoerde WH22-coördinaat ligt circa 4 m verder naar het westen.</p>
+        <p>Het noordpunt brengt vier van de vijf adressen met een te lange route weer binnen beide grenzen. Bij één adres vraagt de aansluiting over water nog controle. Dat adres houdt in dit scenario een eigen bak, naast de vier uit fase 5. De Huisweid blijft apart. Controleer bij WH22 de afwatering, de inworp en een veilige oversteek. Bij het middelpunt ligt op de openbare kaart een hemelwaterriool binnen 2 m.</p>
+        <p>Bij 14 andere punten zoeken we een andere plek vanwege een erf, rijbaan, voetpad of parkeervak. Bij 7 staat een boom binnen 5 m. De overige punten vragen veldcontrole. Geen nieuwe plek is technisch goedgekeurd.</p>
+        <table>
+          <caption>Omweg ten opzichte van de kortste looproute naar een van de 36 locaties</caption>
+          <thead><tr><th>Verdeling</th><th>Bakken</th><th>&gt; 50 m extra</th><th>Max. extra</th></tr></thead>
+          <tbody id="comfort-rows"></tbody>
+        </table>
+        <p class="notice">Volgens <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">Schagen</a> geeft de pas toegang tot de drie dichtstbijzijnde containers. We rekenen met drie verschillende locaties op volgorde van loopafstand. Laat HVC deze aanname bevestigen. De indelingen beperken eerst het aantal omwegen boven 50 m en daarna die boven 100 m. We rekenen met 100 adressen per bak en 2.569 adressen met WH22 of 2.565 zonder WH22. Bij de indelingen met een extra bak moet bij V16 een tweede bak passen. Bij V12 zijn al twee bakken nodig. Dit is een capaciteitsproef. Het werkelijke gebruik kan afwijken.</p>
+        <details>
+          <summary>Verkeersveiligheid en toegankelijkheid</summary>
+          <p>Controleer zicht, bochten, fietsers, oversteekplaatsen, inritten, achteruitrijden en ruimte om te wachten. Een recht proefvak van 10 bij 3 m op de rijbaan is een indicatie. HVC moet draaien, veilig stoppen en hijsen toetsen. We kennen de werkelijke voertuigafmetingen en verkeersdruk niet.</p>
+          <p>De kortste rechte verbinding met een ingetekend voetpad kan een rijbaan of erf kruisen. Controleer de route vanaf de woning, de stoepbreedte, drempels en bediening vanuit een rolstoel. De berekende loopafstand zegt niets over de veiligheid van de route.</p>
+          <p>In de eerste indeling kun je bij V2, V7, V8, V10, V20 en V26 een alternatief afzonderlijk bekijken. De uitkomsten voor het hele dorp gelden steeds bij één verschuiving ten opzichte van de noordelijke variant met 37 bakken. De andere punten zijn nog niet opgelost.</p>
+        </details>
+        <details>
+          <summary>Kaartlagen en beperkingen</summary>
+          <p>Eigen toets op basis van de <a href="https://www.schagen.nl/sites/default/files/2024-02/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202_0.pdf#page=47">leidraad van Schagen</a>. De afstand tot een gebouw is een eerste controle voor de voorgevelafstand. De kruisingafstand is hemelsbreed vanaf het opstelpunt tot een vertakking in het wegennet. Kleine aansluitingen kunnen ontbreken.</p>
+          <p>Bronnen · <a href="https://www.pdok.nl/-/hoge-resolutie-luchtfoto-2026-nu-beschikbaar-bij-pdok">luchtfoto voorjaar 2026</a> © Samenwerkingsverband Beeldmateriaal (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY</a>), <a href="https://api.pdok.nl/lv/bgt/ogc/v1/collections">BGT</a> en <a href="https://www.pdok.nl/introductie/-/article/kadastrale-kaart">Kadastrale kaart</a> via PDOK, opgehaald op 19 december 2026. Wegen © OpenStreetMap-bijdragers.</p>
+          <p>Hetzelfde perceel als de weg bewijst geen openbaar eigendom. Perceelgrenzen zijn indicatief. Controleer veranderingen sinds de foto, de ondergrond en boomwortels in het veld.</p>
+        </details>
+      </section>
       <section id="screening" hidden>
         <h2>Hoe dichtbij ligt een kaartlijn?</h2>
         <table>

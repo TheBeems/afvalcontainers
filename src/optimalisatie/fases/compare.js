@@ -14,7 +14,8 @@ const stages = [
   ['4', 'Ruimte en capaciteit', 'We zoeken naast de rijbaan, met afstand tot ingetekende gebouwen en obstakels. Vergelijk ook wat er gebeurt als punt 3 bij De Fuik vervalt.'],
   ['5', 'Maatwerk aan huis', 'Wat als enkele woningen hun grijze bak houden? De gekozen adressen zijn een rekenvoorbeeld.'],
   ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond telt vanaf fase 7 mee.'],
-  ['7', 'Wat ligt er onder de grond?', 'De kleur van elk nieuw punt toont de afstand tot de dichtstbijzijnde openbare kaartlijn voor stroom, gas of riolering. De werkelijke ligging en diepte zijn onzeker.']
+  ['7', 'Wat ligt er onder de grond?', 'De kleur van elk nieuw punt toont de afstand tot de dichtstbijzijnde openbare kaartlijn voor stroom, gas of riolering. De werkelijke ligging en diepte zijn onzeker.'],
+  ['8', 'Ruimte, verkeer en looproutes', 'V27 op de doorgaande weg vervalt. V27N ligt in de berm bij de Oudevaart, op basis van de schets van WH22. Selecteer het punt voor de luchtfoto en de verkeerstoets.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -23,6 +24,7 @@ const signed = n => n > 0 ? '+' + n : String(n);
 const colors = { fixed: '#195db2', added: '#007557', outside: '#cd6500', far: '#bf1535', previous: '#792d99' };
 const map = L.map('map', { preferCanvas: true, zoomSnap: .1, zoomControl: false });
 addBackground(map);
+map.setMaxZoom(21);
 L.control.zoom({ zoomInTitle: 'Inzoomen', zoomOutTitle: 'Uitzoomen' }).addTo(map);
 const layers = Object.fromEntries(['circles', 'ghost', 'sites'].map(key => [key, L.layerGroup().addTo(map)]));
 let catalog, current, previous, bounds;
@@ -31,7 +33,7 @@ const markers = [];
 const bands = ['tot en met 2 m', 'meer dan 2 t/m 5 m', 'meer dan 5 m'];
 const pos = p => [p.lat, p.lon];
 const siteName = p => (p.label.startsWith('WH') ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
-const balanced = () => el('balance').checked;
+const balanced = () => reviewing() || el('balance').checked;
 
 async function get(url) {
   const response = await fetch(url);
@@ -39,7 +41,119 @@ async function get(url) {
   return response.json();
 }
 
+const photoLayers = L.layerGroup().addTo(map);
+const statusNames = ['Ander punt zoeken', 'Boom binnen 5 m', 'Ter plaatse toetsen'];
+const reviewing = () => catalog['8'].includes(current);
+const reviewFor = p => reviewing() ? catalog['8'][0].reviews[p.label] : null;
+const aerialUrl = label => '../../data/research/aerial/' + label + '.jpg';
+
+function clearPhoto() {
+  photoLayers.clearLayers();
+  el('field').hidden = true;
+  el('photo-error').hidden = true;
+  el('alternate').checked = false;
+  el('map').classList.remove('aerial');
+}
+
+function drawPhoto(p, r, alternative) {
+  photoLayers.clearLayers();
+  el('photo-error').hidden = true;
+  el('map').classList.add('aerial');
+  const center = r.access;
+  const [west, south, east, north] = r.bounds;
+  const label = p.label === 'V27N' ? 'N27' : alternative ? p.label.replace('V', 'A') : p.label;
+  const photo = L.imageOverlay(aerialUrl(label), [[south, west], [north, east]], {
+    pane: 'tilePane', zIndex: 5, alt: 'Luchtfoto ' + label,
+    attribution: 'Luchtfoto © Samenwerkingsverband Beeldmateriaal 2026 · CC BY'
+  });
+  photo.on('error', () => { if (photoLayers.hasLayer(photo)) el('photo-error').hidden = false; });
+  photo.addTo(photoLayers);
+  const line = { interactive: false, weight: 2 };
+  if (el('outlines').checked) {
+    for (const coords of r.paths) L.polygon(coords, { ...line, color: '#64f2ff', fillOpacity: .32 }).addTo(photoLayers);
+    for (const coords of r.parcels) L.polyline(coords, { ...line, color: '#fff', dashArray: '6 5' }).addTo(photoLayers);
+    for (const point of r.trees) L.circleMarker(point, { ...line, color: '#143727', fillColor: '#a5ff69', fillOpacity: 1, radius: 5 }).addTo(photoLayers);
+    L.polygon(r.truck, { ...line, color: '#ffbd55', fillOpacity: .32 }).addTo(photoLayers);
+  }
+  L.circle(center, { ...line, radius: 5, color: '#fff300', fill: false }).addTo(photoLayers);
+  if (alternative) L.circleMarker(center, { ...line, radius: 7, color: 'white', fillColor: '#512da8', fillOpacity: 1 }).addTo(photoLayers);
+  const photoCenter = L.latLngBounds([[south, west], [north, east]]).getCenter();
+  const focus = map.project(center, 20);
+  const offset = map.project(photoCenter, 20).subtract(focus);
+  const clamp = (d, size) => Math.sign(d) * Math.min(Math.abs(d), size * .22);
+  const { x, y } = map.getSize();
+  map.setView(map.unproject(focus.add([clamp(offset.x, x), clamp(offset.y, y)]), 20), 20, { animate: false });
+}
+
+function showLocation(p) {
+  const original = reviewFor(p);
+  if (!original) return;
+  const alt = current === catalog['8'][0] && el('alternate').checked && original.alternative;
+  const r = alt || original;
+  el('field').hidden = false;
+  el('alternate-wrap').hidden = current !== catalog['8'][0] || !original.alternative;
+  el('field-name').textContent = alt ? 'Alternatief · ' + r.street : siteName(p);
+  el('advice').textContent = alt ? meters(r.shift) + ' verplaatst · afzonderlijk getest' : statusNames[r.status];
+  el('finding').textContent = r.note;
+  el('terrain').textContent = 'Kaartvlak · ' + r.surface + '. Boom op ' + meters(r.tree) +
+    ', gebouw op ' + meters(r.building) + ', perceelgrens op ' + meters(r.boundary) + '. ' +
+    (r.shared ? 'Zelfde perceel als het opstelpunt.' : 'Ander perceel dan het opstelpunt.');
+  el('walking').textContent = 'Voetpad op ' + meters(r.path) + '. ' +
+    (r.clear ? 'Controleer vrije doorgang en hoogteverschillen.' : 'Controleer de verbinding en de eventuele oversteek vanaf het pad.');
+  el('traffic').textContent = (r.junction < 10 ? 'Let op het zicht bij de kruising. ' : 'Rijbaan circa ' + meters(r.width) + ' breed. ') +
+    (r.fit ? 'Het proefvak past geometrisch. Veilig stoppen is nog niet vastgesteld.' : 'Het proefvak past hier niet op de rijbaan.') +
+    ' Dichtstbijzijnde wegsplitsing in het model op ' + meters(r.junction) + '.';
+  const count = balanced() ? p.assigned : p.load;
+  el('service-info').textContent = alt ? 'Alleen dit punt verplaatst · ' + r.miss +
+    ' afstandsuitzonderingen, 37 bakken en ' + r.detour + ' adressen met meer dan 50 m extra lopen. De overige punten blijven staan.' :
+    count + ' toegewezen adressen · ' + Math.max(1, Math.ceil(count / 100)) + (count <= 100 ? ' bak. ' : ' bakken. ') + 'Als deze plek vervalt, komen ' +
+    p.alone + ' extra adressen boven 275 m lopen.';
+  drawPhoto(p, r, alt);
+}
+
+function choosePoint(i) {
+  clearPhoto();
+  map.closePopup();
+  el('spot').value = i;
+  const p = current.points[i];
+  if (reviewFor(p)) {
+    showLocation(p);
+    if (innerWidth <= 800) el('map').scrollIntoView({ block: 'center' });
+    else el('field').scrollIntoView({ block: 'nearest' });
+  } else {
+    if (innerWidth <= 800) el('map').scrollIntoView({ block: 'center' });
+    map.setView(pos(p), 17, { animate: false });
+    markers[i].openPopup();
+  }
+}
+
+function showReview() {
+  const active = reviewing();
+  el('purple-key').hidden = active;
+  el('north-btn').hidden = !active || current.sites !== 36;
+  el('review').hidden = el('review-key').hidden = !active;
+  if (!active) return;
+  if (current.sites === 35) el('change').textContent = 'In deze variant vervallen zowel het oude punt op de kruising als het nieuwe noordpunt bij WH22. Kies een punt om de luchtfoto te zien.';
+  el('new-key').hidden = true;
+  el('ghost-wrap').hidden = el('delta').hidden = true;
+  el('comfort-rows').replaceChildren();
+  catalog['8'].forEach((info, i) => {
+    const row = el('comfort-rows').insertRow();
+    const link = document.createElement('a');
+    link.href = i ? '#8-' + i : '#8';
+    link.textContent = info.sites === 35 ? 'Zonder WH22' : 'Met WH22';
+    link.setAttribute('aria-label', info.label);
+    row.insertCell().append(link);
+    if (info === current) row.classList.add('active');
+    for (const value of [info.units, info.detour, meters(info.maxExtra)]) row.insertCell().textContent = value;
+  });
+  el('special').textContent = (current.sites === 35 ? 'Zonder het noordpunt houden vijf extra adressen hun grijze bak. Inclusief de negen thuisbakken zijn er 24 uitzonderingen op 2.574 (0,93%). ' : 'Eén extra grijze bak voorkomt een route van 374 m. Inclusief vijf thuisbakken zijn er 18 uitzonderingen op 2.574 (0,70%). ') + current.detour + ' adressen lopen meer dan 50 m extra. Grootste omweg ' +
+    meters(current.maxExtra) + ' ten opzichte van de kortste route naar een container.';
+  el('balance-wrap').hidden = true;
+}
+
 function reset() {
+  clearPhoto();
   map.closePopup();
   el('spot').value = '';
   map.fitBounds(bounds, { padding: [18, 54], animate: false });
@@ -47,29 +161,35 @@ function reset() {
 
 function drawGhost() {
   layers.ghost.clearLayers();
-  if (!previous || !el('ghost').checked) return;
+  if (reviewing() || !previous || !el('ghost').checked) return;
   for (const p of previous.points.filter(p => !p.fixed)) {
     L.circleMarker(pos(p), { radius: 16, weight: 3, color: colors.previous, dashArray: '5 3', fill: false, interactive: false }).addTo(layers.ghost);
   }
 }
 
 function drawSites() {
+  clearPhoto();
   layers.sites.clearLayers();
   layers.circles.clearLayers();
   markers.length = 0;
   el('spot').replaceChildren(new Option('Kies een locatie', ''));
   current.points.forEach((p, i) => {
     const kind = p.fixed ? 'fixed' : 'added';
-    const title = siteName(p) + (p.band == null ? '' : ' · ' + bands[p.band]);
+    const review = reviewFor(p);
+    const title = siteName(p) + (review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
-    const label = el('loads').checked ? String(amount) : p.fixed ? p.label : p.label.replace(/^WH/, '');
-    const icon = L.divIcon({ className: 'pin ' + kind + (p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
+    const label = el('loads').checked ? String(amount) : p.label === 'V27N' ? '27N' : p.fixed ? p.label : p.label.replace(/^WH/, '');
+    const icon = L.divIcon({ className: 'pin ' + kind + (review ? ' review' + review.status : p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
     const marker = L.marker(pos(p), { title, icon }).addTo(layers.sites);
     marker.getElement().dataset.short = el('loads').checked ? label : label.slice(-2);
     markers.push(marker);
     el('spot').add(new Option(title + ' · ' + fmt(amount), i));
-    marker.on('click', () => { el('spot').value = i; });
+    if (review) {
+      marker.on('click', () => choosePoint(i));
+      return;
+    }
+    marker.on('click', () => { clearPhoto(); el('spot').value = i; });
     const lines = [fmt(amount) + ' toegewezen adressen'];
     if (current.units) lines.push(Math.max(1, Math.ceil(amount / 100)) + ' × capaciteit voor 100 adressen');
     if (p.flags) lines.push('Gebouw ' + meters(p.building) + ' · hoog object ' + meters(p.high), ...p.flags);
@@ -186,6 +306,7 @@ function display() {
     info.units ? (balanced() ? info.units : info.raw) + ' containers bij maximaal 100 adressen per bak' : ''
   ].filter(Boolean).join(' · ');
   el('balance-wrap').hidden = !info.units;
+  showReview();
   drawSites();
 
 }
@@ -231,7 +352,10 @@ function changeStage() {
   if (stage < 0) stage = stages.length - 1;
   const options = catalog[stages[stage][0]];
   const variant = Number.isInteger(+number) && options[+number] ? +number : 0;
+  const resetView = current && reviewing();
+  const selected = resetView ? el('spot').value : '';
   current = options[variant];
+  if (resetView || reviewing()) reset();
   previous = catalog[stages[stage - 1]?.[0]]?.[0];
   if (stages[stage][0] === '7') previous = options[variant === 2 ? 0 : 2];
   if (stages[stage][0] === '6') {
@@ -242,6 +366,7 @@ function changeStage() {
   showSummary(stage, variant);
   display();
   drawGhost();
+  if (reviewing() && selected !== '' && current.points[selected]) choosePoint(selected);
   el('summary').hidden = false;
   el('status').hidden = true;
 }
@@ -269,15 +394,21 @@ async function start() {
     const id = el('steps').querySelector('[aria-current]').hash;
     location.hash = id + (el('scenario').value === '0' ? '' : '-' + el('scenario').value);
   };
+  for (const id of ['alternate', 'outlines']) {
+    el(id).onchange = () => showLocation(current.points[el('spot').value]);
+  }
+  el('north-btn').onclick = () => choosePoint(current.points.findIndex(p => p.label === 'V27N'));
   el('spot').onchange = () => {
     const index = el('spot').value;
     if (index === '') return reset();
-    if (innerWidth <= 800) el('map').scrollIntoView({ block: 'center' });
-    map.setView(pos(current.points[index]), 17, { animate: false });
-    markers[index].openPopup();
+    choosePoint(index);
   };
   el('ghost').onchange = drawGhost;
-  el('loads').onchange = drawSites;
+  el('loads').onchange = () => {
+    const selected = el('spot').value;
+    drawSites();
+    if (reviewing() && selected !== '') choosePoint(selected);
+  };
   el('balance').onchange = display;
   el('costs').oninput = estimate;
   el('circles').onchange = () => {
