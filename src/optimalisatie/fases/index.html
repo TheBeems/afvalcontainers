@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onderzoeksfasen vergelijken · Afvalcontainers Warmenhuizen</title>
+  <meta name="description" content="Bekijk de spreiding van openbare containers in Warmenhuizen per onderzoeksfase en vergelijk locaties, bereik en capaciteit.">
+  <link rel="canonical" href="https://afvalcontainers-warmenhuizen.nl/optimalisatie/fases/">
+  <script type="module" src="./compare.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="../../warmenhuizen/#kaart"><span aria-hidden="true"></span>Warmenhuizen</a>
+    <nav aria-label="Hoofdnavigatie">
+      <a href="../">Model C</a>
+      <a href="../../analyses/">Analyses</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">Onderzoek · 19 december 2026</div>
+      <h1>Vergelijk de fasen</h1>
+      <nav id="steps" aria-label="Onderzoeksfasen"></nav>
+      <div id="status" role="status">Kaart laden…</div>
+      <noscript>Schakel JavaScript in om de kaarten te vergelijken.</noscript>
+      <div id="summary" hidden>
+        <h2 id="heading"></h2>
+        <p id="change"></p>
+        <label for="scenario">Indeling en meetwijze</label>
+        <select id="scenario"></select>
+        <div class="equation" aria-live="polite">
+          <div><b id="total"></b>Locaties</div>
+          <div><b id="added"></b>Nieuw</div>
+          <div><b id="miss"></b>Uitzonderingen</div>
+        </div>
+        <p id="coverage"></p>
+        <p id="capacity"></p>
+        <label id="balance-wrap" hidden><input type="checkbox" id="balance" checked>Adressen herverdelen over locaties</label>
+        <p id="special" class="notice"></p>
+        <label id="ghost-wrap"><input type="checkbox" id="ghost">Vorige locaties tonen in paars</label>
+        <p class="notice" id="delta"></p>
+        <label for="spot">Bekijk een locatie</label>
+        <select id="spot"></select>
+      </div>
+    </section>
+    <section class="map-area" aria-label="Vergelijkingskaart">
+      <div id="map"></div>
+      <button id="reset" type="button">Hele dorp</button>
+      <div id="legend">
+        <span><i class="fixed"></i>Bestaand</span><span><i class="added"></i>Nieuw</span>
+        <span><i class="purple"></i>Vorige fase</span>
+      </div>
+    </section>
+    <section class="controls">
+      <h2>Op de kaart</h2>
+      <label><input id="circles" type="checkbox" checked>Cirkels van 150 meter</label>
+      <label><input id="loads" type="checkbox">Aantal adressen op de kaart</label>
+      <p class="notice">Klik op een locatie voor de aantallen. De gestreepte paarse ringen tonen de rekenpunten uit de vorige fase. Punten kunnen samenvallen.</p>
+      <details open>
+        <summary>Alle fasen op een rij</summary>
+        <table>
+          <thead><tr><th>Fase</th><th>Adressen</th><th>Locaties</th><th>Buiten eisen</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="notice">De tabel toont telkens de eerste indeling van een fase. In fase 1 is alleen de straal getoetst. Vanaf fase 2 tellen standaard ook geschatte aansluitstukken mee.</p>
+      </details>
+      <details id="costs" hidden open>
+        <summary>Wat levert maatwerk op?</summary>
+        <p id="cost-delta"></p>
+        <p>Rekenvoorbeeld met alleen de betonput. In <a href="https://www.schagen.nl/sites/default/files/2023-07/Collegebesluit%20ondergrondse%20afvalcontainers%20Groeneweg.pdf#page=3">Groeneweg, Schagen (2023)</a> was hiervoor € 51.775 begroot bij 19 containers. De werkelijke prijzen voor Warmenhuizen zijn onbekend.</p>
+        <label for="price">Investering per put (€)</label>
+        <input type="number" id="price" value="2725" min="0" max="1000000" step="any">
+        <label for="years">Vergelijkingsperiode (jaren)</label>
+        <input type="number" id="years" value="10" min="1" max="100">
+        <label for="service">Extra kosten per grijze bak per jaar (€)</label>
+        <input type="number" id="service" min="0" max="100000" step="any" placeholder="Vul een bedrag in">
+        <p id="estimate" aria-live="polite"></p>
+        <p class="notice">Eenvoudige rekensom zonder rente of indexering. Vul de extra inzamelkosten in, inclusief extra ritten. Andere investeringen, beheer en eventuele besparingen op ledigingen zijn niet meegerekend.</p>
+      </details>
+      <details>
+        <summary>Wat is berekend?</summary>
+        <p>De negen bestaande openbare locaties blijven staan. Privécontainers en de nieuwe gemeenteplannen tellen niet mee. De nummers van nieuwe punten gelden per indeling.</p>
+        <p>Vanaf fase 2 moet dezelfde plek binnen 150 meter hemelsbreed én 275 meter lopen liggen. Een adres telt hooguit één keer als uitzondering.</p>
+        <p>De gemeente rekent vanaf de perceelgrens. Hier gebruiken we BAG-woonpunten. Rechte aansluitstukken zijn schattingen. In fase 2 volgt de route een punt binnen de straal, ook als een punt daarbuiten sneller bereikbaar is. De 1% marge is een onderzoeksscenario. De werkelijke toegankelijkheid, eigendom, vrije ruimte, kabels en leidingen moeten nog worden gecontroleerd.</p>
+        <p>De capaciteitsproef rekent met maximaal 100 adressen per bak. Bij herverdeling kunnen routes veranderen. Of toewijzing mogelijk is en hoeveel bakken werkelijk nodig zijn hangt ook af van gebruik en lediging.</p>
+        <p><a href="../">Bekijk fase 1 met cirkeloverlap en onderbouwing</a></p>
+        <p>Bronnen · <a href="https://www.schagen.nl/sites/default/files/2024-02/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202_0.pdf#page=46">Leidraad Schagen § 3.8</a>, BAG via PDOK (15 december 2026), BRT © Kadaster via PDOK (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) en wegen en objecten © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a> (ODbL, <a href="https://download.geofabrik.de/europe/netherlands/noord-holland.html">Geofabrik</a>, 18 december 2026).</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './style.css';
-import { MAP_MAX_ZOOM } from '../app/config.js';
+import { addBackground } from './background.js';
 import { escapeHtml } from '../shared/html.js';
 
 const byId = id => document.getElementById(id);
@@ -57,10 +57,7 @@ function siteLayers(map, sites, radius) {
 
 function renderMap({ sites, houses, radius }) {
   const map = L.map('map', { preferCanvas: true, zoomSnap: .1, zoomControl: false });
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: MAP_MAX_ZOOM,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-bijdragers'
-  }).addTo(map);
+  addBackground(map);
   L.control.zoom({ zoomInTitle: 'Inzoomen', zoomOutTitle: 'Uitzoomen' }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   const layers = siteLayers(map, sites, radius);

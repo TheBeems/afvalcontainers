@@ -1,0 +1,23 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+export async function checkResearch(dir) {
+  const catalog = JSON.parse(await readFile(join(dir, 'locations.json'), 'utf8'));
+  const keys = new Set(['label', 'fixed', 'lat', 'lon', 'name', 'building', 'high', 'flags', 'load', 'assigned']);
+  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5']) {
+    if (!catalog[stage]?.length) throw new Error('Missing phase ' + stage);
+    for (const info of catalog[stage]) {
+      const { points, sites, total, miss, far } = info;
+      if (points.length !== sites || points.filter(s => s.fixed).length !== 9 ||
+          miss < 0 || miss > total || far > miss ||
+          points.some(p => Object.keys(p).some(key => !keys.has(key)))) {
+        throw new Error('Inconsistent coverage snapshot for phase ' + stage);
+      }
+      for (const [field, capacity] of [['load', info.raw], ['assigned', info.units]]) {
+        const sum = points.reduce((n, p) => n + p[field], 0);
+        const units = points.reduce((n, p) => n + Math.max(1, Math.ceil(p[field] / 100)), 0);
+        if (sum !== total || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
+      }
+    }
+  }
+}

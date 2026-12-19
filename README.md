@@ -122,3 +122,9 @@ De generator projecteert de adrespunten loodrecht op een lokaal vlak. Dit kan af
 Na het weglaten van deelverzamelingen zoekt een geheeltallig model het kleinste aantal cirkels. Het begint met een selectie van de adressen en voegt na elke stap alle gemiste punten toe. Daarna verschuift het de vrije middelpunten lokaal om de gemiddelde afstand te verkleinen. Het minimum geldt alleen voor het aantal locaties.
 
 In `data/places/warmenhuizen/optimal-cover.json` staan de middelpunten en een onafhankelijk controleerbare ondergrens. Een lineair programma kent positieve gewichten toe aan een deel van de ongedekte adressen. Bij iedere build controleert `scripts/build/optimization.mjs` hoeveel gewicht één cirkel maximaal kan bevatten, ook als het middelpunt vrij wordt gekozen. Het totale gewicht gedeeld door dit maximum, naar boven afgerond, is een ondergrens voor het aantal nieuwe locaties. De build controleert ook dat de gekozen locaties op de bol daadwerkelijk elk adres dekken en dat hun aantal gelijk is aan die ondergrens. De gewone build heeft geen Python nodig.
+
+## Onderzoekskaart Warmenhuizen
+
+Via /optimalisatie/fases/ zijn de zeven fasen van het locatieonderzoek naast elkaar te bekijken. De onderbouwing van de 150-meterkaart blijft beschikbaar op /optimalisatie/. De lijst in data/research/locations.json bevat momentopnamen per fase en indeling. De eerste indeling van elke fase is de referentie in de tabel en bij het vergelijken met de vorige fase.
+
+Elke locatie heeft een aantal toegewezen adressen bij vrije keuze (load) en na herverdeling (assigned). De bouwcontrole toetst de totalen en de capaciteitsberekening. Deze publicatie bevat alleen locaties en geaggregeerde uitkomsten voor de onderzoeksfasen. De keuze van de locaties en van maatwerk aan huis is een theoretische verkenning.

@@ -1,3 +1,4 @@
+import { checkResearch } from './research.mjs';
 import { buildOptimization } from './optimization.mjs';
 import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
@@ -781,7 +782,7 @@ ${seoBlock}
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
       <a href="../analyses/">Analyses</a>
-      <a href="../optimalisatie/">Spreiding Warmenhuizen</a>
+      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
       <a href="../enquete/">Enquête</a>
       <a href="../terugkoppeling/">Terugkoppeling</a>
     </nav>
@@ -1927,7 +1928,7 @@ ${seoBlock}
   <main>
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
-      <a href="../optimalisatie/">Spreiding Warmenhuizen</a>
+      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
       <a href="../enquete/">Enquête</a>
       <a href="../methodiek/">Methodiek</a>
       <a href="../terugkoppeling/">Terugkoppeling</a>
@@ -2142,7 +2143,7 @@ ${seoBlock}
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
       <a href="../analyses/">Analyses</a>
-      <a href="../optimalisatie/">Spreiding Warmenhuizen</a>
+      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
       <a href="../enquete/">Enquête</a>
       <a href="../methodiek/">Methodiek</a>
     </nav>
@@ -2237,6 +2238,7 @@ async function writeSitemap(places) {
     ...placeEntries,
     { url: getAnalysesUrl(), lastmod: latestPlaceLastmod },
     { url: SITE_URL + 'optimalisatie/', lastmod: latestPlaceLastmod },
+    { url: SITE_URL + 'optimalisatie/fases/', lastmod: latestPlaceLastmod },
     { url: getSurveyUrl(), lastmod: null },
     { url: getMethodologyUrl(), lastmod: null },
     { url: getFeedbackUrl(), lastmod: null }
@@ -2265,6 +2267,8 @@ export async function buildSite() {
   });
   await copyRuntimeData(places, configuredPlaces);
   await buildOptimization(distDir);
+  await checkResearch(resolve(projectRoot, "data/research"));
+  await copyProjectDirectory(resolve(projectRoot, 'data/research'));
   await copySeoAssets();
   await writeSeoPages(places, configuredPlaces);
   await writeRobotsTxt();

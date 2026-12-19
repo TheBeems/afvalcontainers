@@ -48,3 +48,7 @@ De gemeentelijke pagina's worden gebruikt als bronverwijzing voor plannen en loc
 ## Geen garantie
 
 De data is een momentopname en wordt zonder garantie verstrekt. Controleer vóór hergebruik de actualiteit, herkomst en dan geldende licentievoorwaarden van iedere bron.
+
+## Onderzoekskaart en momentopnamen
+
+De bestanden in data/research horen bij de onderzoekskaart van Warmenhuizen. De achtergrondtegels komen uit de BRT Achtergrondkaart via PDOK, © Kadaster ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). De gepubliceerde totalen gebruiken de BAG-selectie van de website van 15 december 2026. De berekende afstanden zijn afgeleid van © [OpenStreetMap-bijdragers](https://www.openstreetmap.org/copyright) via het extract van [Geofabrik](https://download.geofabrik.de/europe/netherlands/noord-holland.html) van 18 december 2026. De van OpenStreetMap afgeleide gegevens zijn beschikbaar onder de [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). De kaart voert geen externe routeberekeningen uit.
