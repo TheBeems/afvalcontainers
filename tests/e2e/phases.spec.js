@@ -7,6 +7,25 @@ for (const width of [1280, 390]) {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
     await page.goto('/optimalisatie/fases/');
+    await expect(page.locator('#heading')).toContainText('Fase 7');
+    await expect(page.locator('#screen-rows tr')).toHaveCount(5);
+    await expect(page.locator('#sensitivity')).toContainText('4 van de 27');
+    for (const [i, miss, red, amber, grey] of [[0,15,0,22,5],[1,21,4,16,6],[2,20,20,6,0],[3,511,14,5,2],[4,402,15,7,2]]) {
+      await page.selectOption('#scenario', String(i));
+      await expect(page.locator('#miss')).toHaveText(String(miss));
+      await expect(page.locator('.pin.band0')).toHaveCount(red);
+      await expect(page.locator('.pin.band1')).toHaveCount(amber);
+      await expect(page.locator('.pin.band2')).toHaveCount(grey);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.locator('#screen-rows a').first().click();
+    await expect(page.locator('#miss')).toHaveText('15');
+    await page.selectOption('#spot', '20');
+    await expect(page.locator('.leaflet-popup-content')).toContainText('Marlequi');
+    await expect(page.locator('.leaflet-popup-content')).toContainText('KLIC');
+    await page.click('#reset');
+    await page.click('#steps a[href="#6"]');
+    await expect(page.locator('#bands')).toBeHidden();
     await expect(page.locator('#heading')).toContainText('Fase 6');
     await expect(page.locator('#plans tr')).toHaveCount(3);
     await expect(page.locator('#ghost-key')).toHaveText('Eigen plan');

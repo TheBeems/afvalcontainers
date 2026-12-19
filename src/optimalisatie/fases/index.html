@@ -47,11 +47,36 @@
       <div id="map"></div>
       <button id="reset" type="button">Hele dorp</button>
       <div id="legend">
-        <span><i class="fixed"></i>Bestaand</span><span><i class="added"></i>Nieuw</span>
+        <span><i class="fixed"></i>Bestaand</span><span id="new-key"><i class="added"></i>Nieuw</span>
+        <span id="bands" hidden><span><i class="band0"></i>≤ 2 m</span><span><i class="band1"></i>&gt; 2 t/m 5 m</span><span><i class="band2"></i>&gt; 5 m</span></span>
         <span><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
       </div>
     </section>
     <section class="controls">
+      <section id="screening" hidden>
+        <h2>Hoe dichtbij ligt een kaartlijn?</h2>
+        <table>
+          <caption>Alleen nieuwe punten tellen mee voor de kolom ≤ 2 m.</caption>
+          <thead><tr><th>Plan</th><th>Plekken</th><th>Buiten eisen</th><th>≤ 2 m</th><th>Bakken</th></tr></thead>
+          <tbody id="screen-rows"></tbody>
+        </table>
+        <p id="sensitivity" aria-live="polite"></p>
+        <p class="notice">De grenzen van 2 en 5 m zijn gekozen voor dit onderzoek. Ook bij meer dan 5 m kan er een leiding liggen. De kaart bevat geen volledige informatie over waterleidingen, telecom en huisaansluitingen.</p>
+        <details open>
+          <summary>Wat verandert er in fase 7?</summary>
+          <p>Alle plannen laten De Huisweid en vier extra adressen met een grijze bak buiten de routes. Het verschoven plan verplaatst de punten van fase 5 tot 25 m. Bij de nieuwe verdeling zoeken we in het hele dorp. De V-nummers horen bij die verdeling.</p>
+          <p>Bij de nieuwe verdeling liggen de rekenpunten verder dan 2 m van bekende lijnen, putten en kasten en verder dan 5 m van geregistreerde lichtmasten. Op V12 aan Marlequi rekenen we bij herverdeling met twee bakken. Toets daar de ruimte voor beide putten.</p>
+          <p>De afstanden zijn gemeten vanaf het middelpunt. De ruimte voor de bouwput, de kraan en de inworp is nog onbekend. Gemeente en HVC moeten de ligging en diepte bij de netbeheerders en in het veld controleren.</p>
+        </details>
+        <details>
+          <summary>Bronnen en beperkingen</summary>
+          <p>De afstanden zijn eigen berekeningen met Liander Open Data
+            <a href="https://www.arcgis.com/home/item.html?id=11b7bcf1b78b4462b91db0dff234cf78">Elektra</a> en <a href="https://www.arcgis.com/home/item.html?id=29b06805ca2b4d31bf82ad15f14d2392">Gas</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
+            <a href="https://www.pdok.nl/ogc-webservices/-/article/stedelijk-water-riolering-">Stedelijk Water via PDOK</a> van Stichting RIONED, gemeente Schagen en de waterschappen, en de <a href="https://api.pdok.nl/lv/bgt/ogc/v1/collections/put">BGT via PDOK</a>. Opgehaald op 19 december 2026.</p>
+          <p>Ook afwatering en rioolaansluitingen tellen mee als kaartlijn. Putten, kasten en lichtmasten zijn apart getoetst. De gemeentelijke punten zijn een reconstructie van de <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">voorlopige lijst</a>. Foto's, kaartpunten en feitelijke plaatsen kunnen verschillen.</p>
+          <p>Deze verkenning vervangt geen <a href="https://www.kadaster.nl/zakelijk/producten/graafwerk/orientatieverzoek">KLIC-onderzoek</a> of graafmelding.</p>
+        </details>
+      </section>
       <section id="comparison" hidden>
         <h2>Drie plannen naast elkaar</h2>
         <table>
@@ -68,7 +93,7 @@
         </details>
         <details>
           <summary>Wat als er een leiding ligt?</summary>
-          <p>De ondergrond is nog nergens in dit onderzoek gecontroleerd. Klik op een nieuw punt om te zien hoeveel extra adressen buiten bereik raken als die plek wegvalt.</p>
+          <p>In fase 7 toetsen we de openbare ondergrondgegevens. Klik op een nieuw punt om te zien hoeveel extra adressen buiten bereik raken als die plek wegvalt.</p>
           <p>Voor alle 26 nieuwe punten van het eigen plan vonden we afzonderlijk een uitwijkplek op 5 tot 25 m met maximaal 37 bakken, hoogstens 1% uitzonderingen inclusief vier thuis en geen route boven 275 m voor de overige adressen. Bij meerdere wijzigingen moet de combinatie opnieuw worden getoetst.</p>
           <p>Vraag gemeente en HVC de put en werkruimte te controleren op kabels, leidingen, riool, huisaansluitingen en boomwortels. Zie de <a href="https://www.schagen.nl/sites/default/files/2024-02/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202_0.pdf#page=47">leidraad van Schagen</a> en het <a href="https://www.kadaster.nl/zakelijk/producten/graafwerk/orientatieverzoek">KLIC-oriëntatieverzoek</a>.</p>
         </details>
@@ -100,7 +125,7 @@
       </details>
       <details>
         <summary>Wat is berekend?</summary>
-        <p>De negen bestaande openbare locaties blijven staan. Privécontainers tellen nooit mee. Alleen fase 6 toont ook de gemeentelijke voorstellen. De nummers van nieuwe punten gelden per indeling.</p>
+        <p>De negen bestaande openbare locaties blijven staan. Privécontainers tellen nooit mee. Vanaf fase 6 tonen we ook de gemeentelijke voorstellen. De nummers van nieuwe punten gelden per indeling.</p>
         <p>Vanaf fase 2 moet dezelfde plek binnen 150 meter hemelsbreed én 275 meter lopen liggen. Een adres telt hooguit één keer als uitzondering.</p>
         <p>De gemeente rekent vanaf de perceelgrens. Hier gebruiken we BAG-woonpunten. Rechte aansluitstukken zijn schattingen. In fase 2 volgt de route een punt binnen de straal, ook als een punt daarbuiten sneller bereikbaar is. De 1% marge is een onderzoeksscenario. De werkelijke toegankelijkheid, eigendom, vrije ruimte, kabels en leidingen moeten nog worden gecontroleerd.</p>
         <p>De capaciteitsproef rekent met maximaal 100 adressen per bak. Bij herverdeling kunnen routes veranderen. Of toewijzing mogelijk is en hoeveel bakken werkelijk nodig zijn hangt ook af van gebruik en lediging.</p>

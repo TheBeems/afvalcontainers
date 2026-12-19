@@ -13,7 +13,8 @@ const stages = [
   ['3c', 'De Huisweid buiten de telling', 'Zeven adressen houden in dit scenario de grijze bak. De eerste twee indelingen houden ook het geschatte terrein vrij van nieuwe punten.'],
   ['4', 'Ruimte en capaciteit', 'We zoeken naast de rijbaan, met afstand tot ingetekende gebouwen en obstakels. Vergelijk ook wat er gebeurt als punt 3 bij De Fuik vervalt.'],
   ['5', 'Maatwerk aan huis', 'Wat als enkele woningen hun grijze bak houden? De gekozen adressen zijn een rekenvoorbeeld.'],
-  ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond is nog niet getoetst.']
+  ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond telt vanaf fase 7 mee.'],
+  ['7', 'Wat ligt er onder de grond?', 'De kleur van elk nieuw punt toont de afstand tot de dichtstbijzijnde openbare kaartlijn voor stroom, gas of riolering. De werkelijke ligging en diepte zijn onzeker.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -27,6 +28,7 @@ const layers = Object.fromEntries(['circles', 'ghost', 'sites'].map(key => [key,
 let catalog, current, previous, bounds;
 const markers = [];
 
+const bands = ['tot en met 2 m', 'meer dan 2 t/m 5 m', 'meer dan 5 m'];
 const pos = p => [p.lat, p.lon];
 const siteName = p => (p.label.startsWith('WH') ? p.label : 'Punt ' + p.label) + (p.name ? ' · ' + p.name : '');
 const balanced = () => el('balance').checked;
@@ -58,11 +60,11 @@ function drawSites() {
   el('spot').replaceChildren(new Option('Kies een locatie', ''));
   current.points.forEach((p, i) => {
     const kind = p.fixed ? 'fixed' : 'added';
-    const title = siteName(p);
+    const title = siteName(p) + (p.band == null ? '' : ' · ' + bands[p.band]);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
     const label = el('loads').checked ? String(amount) : p.fixed ? p.label : p.label.replace(/^WH/, '');
-    const icon = L.divIcon({ className: 'pin ' + kind, html: escapeHtml(label), iconSize: null });
+    const icon = L.divIcon({ className: 'pin ' + kind + (p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
     const marker = L.marker(pos(p), { title, icon }).addTo(layers.sites);
     marker.getElement().dataset.short = el('loads').checked ? label : label.slice(-2);
     markers.push(marker);
@@ -71,7 +73,12 @@ function drawSites() {
     const lines = [fmt(amount) + ' toegewezen adressen'];
     if (current.units) lines.push(Math.max(1, Math.ceil(amount / 100)) + ' × capaciteit voor 100 adressen');
     if (p.flags) lines.push('Gebouw ' + meters(p.building) + ' · hoog object ' + meters(p.high), ...p.flags);
-    if (p.unique != null) lines.push('Bij vervallen zonder vervanging', p.unique + ' extra buiten de eisen', p.alone + ' extra boven 275 m lopen', 'Ondergrond nog te toetsen');
+    if (p.band != null) {
+      if (p.band === 1 && p.near25) lines.push('Kaartlijn binnen 2,5 m');
+      if (p.streetCheck) lines.push('Controleer ook put, kast of lichtmast');
+      lines.push('Controle ter plaatse en KLIC blijven nodig');
+    }
+    if (p.unique != null) lines.push('Bij vervallen zonder vervanging', p.unique + ' extra buiten de eisen', p.alone + ' extra boven 275 m lopen', p.band == null ? 'Ondergrond nog te toetsen' : 'Uitval berekend zonder verschuiving');
     marker.bindPopup('<strong>' + escapeHtml(title) + '</strong><br>' + lines.map(escapeHtml).join('<br>'));
   });
   layers.circles.eachLayer(layer => layer.bringToBack());
@@ -140,7 +147,36 @@ function comparePlans() {
   });
 }
 
+function showScreening() {
+  const options = catalog['7'];
+  const active = options.includes(current);
+  el('screening').hidden = el('bands').hidden = !active;
+  el('new-key').hidden = active;
+  if (!active) return;
+
+  const points = current.points.filter(p => !p.fixed);
+  const close = points.filter(p => p.near25).length;
+  el('sensitivity').textContent = 'Bij een grens van 2,5 m vallen ' + close + ' van de ' + points.length +
+    ' nieuwe punten binnen die afstand. Bij 2 m zijn dat er ' + points.filter(p => p.band === 0).length + '.';
+  el('screen-rows').replaceChildren();
+  options.forEach((plan, i) => {
+    const row = el('screen-rows').insertRow();
+    const link = document.createElement('a');
+    link.textContent = plan.label;
+    link.href = i ? '#7-' + i : '#7';
+    row.insertCell().append(link);
+    if (plan === current) {
+      row.classList.add('active');
+      link.setAttribute('aria-current', 'true');
+    }
+    for (const n of [plan.sites, plan.miss, plan.points.filter(p => p.band === 0).length, balanced() ? plan.units : plan.raw]) {
+      row.insertCell().textContent = fmt(n);
+    }
+  });
+}
+
 function display() {
+  showScreening();
   comparePlans();
   estimate();
   const info = current;
@@ -164,7 +200,7 @@ function showSummary(stage, variant) {
   el('miss').textContent = info.miss;
   el('coverage').textContent = fmt(info.total - info.miss) + ' van ' + fmt(info.total) +
     (info.far == null ? ' binnen 150 m' : ' binnen beide grenzen · ' + info.far + ' verder dan 275 m lopen');
-  const compare = id === '6';
+  const compare = id === '6' || id === '7';
   const reference = compare ? previous.label.split(' · ')[0] : 'Vorige fase';
   el('ghost-key').textContent = reference;
   el('ghost-label').textContent = (compare ? reference : 'Vorige locaties') + ' tonen in paars';
@@ -197,6 +233,7 @@ function changeStage() {
   const variant = Number.isInteger(+number) && options[+number] ? +number : 0;
   current = options[variant];
   previous = catalog[stages[stage - 1]?.[0]]?.[0];
+  if (stages[stage][0] === '7') previous = options[variant === 2 ? 0 : 2];
   if (stages[stage][0] === '6') {
     const group = options.filter(plan => plan.total === current.total);
     previous = current === group[2] ? group[0] : group[2];
