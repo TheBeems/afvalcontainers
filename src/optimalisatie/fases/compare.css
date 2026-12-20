@@ -130,3 +130,21 @@ details { margin-top: 16px; }
   #network table { font-size: 12px; }
   #network th, #network td { padding: 6px 2px; }
 }
+
+#municipal { margin-bottom: 22px; }
+#municipal p, #municipal caption { font-size: 14px; line-height: 1.48; }
+#municipal table { width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+#municipal caption { text-align: left; padding-bottom: 8px; }
+#municipal td, #municipal th { padding: 7px 3px; text-align: right; vertical-align: top; }
+#municipal :is(td, th):first-child, #municipal :is(#audit11, #fixed11) td:nth-child(2) { text-align: left; }
+#municipal a { display: inline-block; padding-block: 3px; }
+#municipal details { margin-block: 14px; }
+#municipal h2 { margin-top: 20px; }
+#municipal .check { color: #962d23; }
+#issue-key[hidden], #municipal[hidden] { display: none; }
+#map .pin.review0 { background: #ad2033; }
+@media (max-width: 440px) {
+  #municipal table { font-size: 12px; }
+  #municipal td, #municipal th { padding-inline: 2px; }
+  #legend { flex-wrap: wrap; }
+}

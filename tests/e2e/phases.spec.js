@@ -7,6 +7,33 @@ for (const width of [1280, 390]) {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
     await page.goto('/optimalisatie/fases/');
+    await expect(page.locator('#heading')).toContainText('Fase 11');
+    await expect(page.locator('#plans11 tr')).toHaveCount(12);
+    await expect(page.locator('#audit11 tr')).toHaveCount(24);
+    await expect(page.locator('#fixed11 tr')).toHaveCount(9);
+    await expect(page.locator('#exchange')).toContainText('253 adressen');
+    await expect(page.locator('.pin.parking')).toHaveCount(5);
+    for (const [index, count, served] of [[0,31,'2.261'],[1,33,'2.158'],[2,33,'2.255'],[3,28,'2.188'],
+      [4,29,'2.250'],[5,30,'2.273'],[6,32,'2.307'],[7,33,'2.318'],[8,31,'2.289'],[9,28,'2.235'],[10,31,'2.251'],[11,33,'2.261']]) {
+      await page.selectOption('#scenario', String(index));
+      await expect(page.locator('#coverage')).toContainText(served + ' van');
+      await expect(page.locator('.pin')).toHaveCount(count);
+      await expect(page.locator('.pin.fixed')).toHaveCount(9);
+    }
+    await page.locator('#audit11 [href="#11-1-WH34"]').click();
+    await expect(page.locator('.pin.review0')).toHaveCount(21);
+    await expect(page.locator('#finding')).toContainText('boom of mast');
+    await expect(page.locator('#walking')).toContainText('140,3 m');
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /WH34\.jpg/);
+    await page.click('#reset');
+    await page.selectOption('#scenario', '0');
+    await expect(page.locator('.pin')).toHaveCount(31);
+    await page.selectOption('#spot', '9');
+    await expect(page.locator('#advice')).toContainText('Gemeente Schagen');
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /S2\.jpg/);
+    await page.click('#reset');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.click('#steps a[href="#10"]');
     await expect(page.locator('#heading')).toContainText('Fase 10');
     await expect(page.locator('#compare-rows tr')).toHaveCount(11);
     await expect(page.locator('#scenario option')).toHaveCount(8);

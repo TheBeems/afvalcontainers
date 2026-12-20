@@ -4,7 +4,7 @@ import { join } from 'node:path';
 export async function checkResearch(dir) {
   const catalog = JSON.parse(await readFile(join(dir, 'locations.json'), 'utf8'));
   const keys = new Set(['label', 'fixed', 'lat', 'lon', 'name', 'building', 'high', 'flags', 'load', 'assigned', 'unique', 'alone', 'band', 'near25', 'streetCheck']);
-  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9', '10']) {
+  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9', '10', '11']) {
     if (!catalog[stage]?.length) throw new Error('Missing phase ' + stage);
     for (const info of catalog[stage]) {
       const { points, sites, total, miss, far } = info;
@@ -39,6 +39,35 @@ export async function checkResearch(dir) {
               r.building < 3 || r.junction < 10 || !r.bounds.every(Number.isFinite) ||
               r.access[0] !== p.lat || r.access[1] !== p.lon ||
               (info === catalog['9'][0] && r.rights)) throw new Error('Check footprint ' + p.label);
+          const photo = await readFile(join(dir, 'aerial', p.label + '.jpg'));
+          if (photo.readUInt16BE() !== 0xffd8) throw new Error('Missing photo ' + p.label);
+        }
+      }
+      if (stage === '11') {
+        const { audit, reviews } = catalog['11'][0];
+        const checks = new Map(audit.map(item => [item.label, item]));
+        const fixed = plan => plan.points.filter(p => p.fixed).map(p => [p.label, p.lat, p.lon]);
+        const proposed = points.filter(p => !p.fixed && reviews[p.label]);
+        if (checks.size !== 33 || audit.filter(a => a.fixed).length !== 9 ||
+            JSON.stringify(fixed(info)) !== JSON.stringify(fixed(catalog['10'][0])) ||
+            total !== 2574 || sites < 28 || sites > 33 || sites !== info.units ||
+            new Set(points.map(p => p.label)).size !== sites ||
+            total - miss !== total - catalog['11'][1].miss + info.win - info.loss ||
+            miss !== info.distance + info.pass + info.capacity + 4 ||
+            points.some(p => !Number.isInteger(p.assigned) || p.assigned < 0 || p.assigned > 100) ||
+            !['reference', 'hybrid'].includes(info.kind) && (info.minimum < 84 || proposed.length !== sites - 9)) {
+          throw new Error('Invalid comparison in phase 11');
+        }
+        for (const field of ['parking', 'utilities', 'rights']) {
+          if (info[field] !== proposed.filter(p => reviews[p.label][field]).length) throw new Error('Review ' + field);
+        }
+        for (const p of points) {
+          const r = reviews[p.label] || checks.get(p.label);
+          if (!r || !r.bounds.every(Number.isFinite) || Math.abs(r.access[0] - p.lat) > 1e-7 || Math.abs(r.access[1] - p.lon) > 1e-7 ||
+              (!r.issues && (!r.parcel || !r.plot.length || r.space.length !== 4 || r.truck.length !== 4 ||
+                r.approach.length < 4 || r.road < .25 || r.boundary < .09 || r.tree < 5 || r.building < 3 || r.junction < 13))) {
+            throw new Error('Phase 11 location ' + p.label);
+          }
           const photo = await readFile(join(dir, 'aerial', p.label + '.jpg'));
           if (photo.readUInt16BE() !== 0xffd8) throw new Error('Missing photo ' + p.label);
         }
@@ -82,7 +111,7 @@ export async function checkResearch(dir) {
       for (const [field, capacity] of [['load', info.raw], ['assigned', info.units]]) {
         const sum = points.reduce((n, p) => n + p[field], 0);
         const units = points.reduce((n, p) => n + Math.max(1, Math.ceil(p[field] / 100)), 0);
-        if (sum !== (stage === '9' || stage === '10' ? total - miss : total) || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
+        if (sum !== (stage === '9' || stage === '10' || stage === '11' ? total - miss : total) || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
       }
     }
   }

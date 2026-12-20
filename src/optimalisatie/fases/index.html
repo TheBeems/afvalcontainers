@@ -39,6 +39,7 @@
         <p id="special" class="notice"></p>
         <label id="ghost-wrap"><input type="checkbox" id="ghost"><span id="ghost-label">Vorige locaties tonen in paars</span></label>
         <p class="notice" id="delta"></p>
+        <p id="reference11" class="notice" hidden><a href="#11-1">Gemeentelijst met WH33–35</a> · <a href="#11-1-WH33">WH33</a> · <a href="#11-1-WH34">WH34</a> · <a href="#11-1-WH35">WH35</a></p>
         <label for="spot">Bekijk een locatie</label>
         <select id="spot"></select>
         <button type="button" id="north-btn" hidden>Bekijk V27N bij de Oudevaart</button>
@@ -48,7 +49,7 @@
           <p id="finding"></p>
           <label id="alternate-wrap"><input type="checkbox" id="alternate">Bekijk het afzonderlijke alternatief</label>
           <label><input type="checkbox" id="outlines" checked>Toon de kaartlagen op de foto</label>
-          <p class="notice">Geel is 5 m rond het punt. Oranje is het proefvak voor de wagen. Blauw is voetpad, groen is boom en wit gestreept is perceelgrens.</p>
+          <p class="notice" id="photo-key">Geel is 5 m rond het punt. Oranje is het proefvak voor de wagen. Blauw is voetpad, groen is boom en wit gestreept is perceelgrens.</p>
           <p id="space-key" class="notice" hidden>Wit omlijnd is het vak van 2,50 × 2,50 m. Roze toont de bediening en toegang. Het mintgroene vlak is het gemeentelijke perceel onder de bak.</p>
           <p id="photo-error" role="alert" hidden>Luchtfoto niet geladen. De kaartlagen blijven beschikbaar.</p>
           <p id="service-info"></p>
@@ -63,13 +64,51 @@
       <button id="reset" type="button">Hele dorp</button>
       <div id="legend">
         <span><i class="fixed"></i>Bestaand</span><span id="new-key"><i class="added"></i>Nieuw</span>
-        <span id="parking-key" hidden><i class="parking"></i>Parkeren aanpassen</span>
+        <span id="issue-key" hidden><i class="review0"></i>Bezwaar op kaartpunt</span><span id="parking-key" hidden><i class="parking"></i>Parkeren aanpassen</span>
         <span id="review-key" hidden><span><i class="review0"></i>Ander punt zoeken</span><span><i class="review1"></i>Boom dichtbij</span><span><i class="review2"></i>Veldcontrole</span></span>
         <span id="bands" hidden><span><i class="band0"></i>≤ 2 m</span><span><i class="band1"></i>&gt; 2 t/m 5 m</span><span><i class="band2"></i>&gt; 5 m</span></span>
         <span id="purple-key"><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
       </div>
     </section>
     <section class="controls">
+      <section id="municipal" hidden>
+        <h2>Vergelijk de indelingen</h2>
+        <p id="exchange"></p>
+        <p id="loss11"></p>
+        <table>
+          <caption>Kies een rij om de locaties te bekijken.</caption>
+          <thead><tr><th>Indeling</th><th>Bediend</th><th>&gt; 275 m</th><th>Parkeren</th></tr></thead>
+          <tbody id="plans11"></tbody>
+        </table>
+        <p class="notice">Parkeren telt plekken die herinrichting vragen. Eén plek kan meerdere vakken raken. Een streepje betekent dat de ingreep bij de kaartpunten onbekend is.</p>
+        <p id="spacing11"></p>
+        <details>
+          <summary>Wat betekenen de varianten?</summary>
+          <p>De <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">voorlopige gemeentelijst</a> is in dit onderzoek uitgebreid met WH33–35. Dit is onze referentie. WH34 en WH35 zijn indicatief. Bij twee wissels vervangen we alleen WH15 door T30 aan de Posthoorn en WH17 door T42 bij Beuninge. De overige kaartpunten blijven staan, ook waar de ruimtetoets een probleem signaleert.</p>
+          <p>De serie van 28 tot 33 locaties zoekt ruimte buiten erf en rijbaan. De varianten verschillen in bereik, aantal lange routes en parkeerwerk. Bij 31 locaties vergelijken we ook twee plannen die op hoogstens vijf plekken parkeerruimte aanpassen. Bij 33 testen we wat minimaal 100 m tussen alle locaties kost.</p>
+          <p>Alle berekeningen gebruiken dezelfde woonadressen, de drie kortste routes en maximaal 100 adressen per bak. We tellen een adres mee als dezelfde plek binnen 150 m hemelsbreed en 275 m lopen valt. De kortste route kan naar een andere plek gaan dan de toegewezen bak. Afstanden vanaf een woning zijn een benadering van de route vanaf de perceelgrens.</p>
+        </details>
+        <h2>Toets van de gemeentelijke kaart</h2>
+        <p id="audit-summary"></p>
+        <p>Kies een code voor de luchtfoto. De afstand is de verschuiving naar de dichtstbijzijnde gevonden plek. Die kan al voor een andere locatie nodig zijn.</p>
+        <table>
+          <caption>24 voorstellen, inclusief WH33–35</caption>
+          <thead><tr><th>Punt</th><th>Op het kaartpunt</th><th>Verschuiving</th></tr></thead>
+          <tbody id="audit11"></tbody>
+        </table>
+        <details>
+          <summary>De negen bestaande openbare locaties</summary>
+          <p>Die blijven in elke variant staan. De toets voor een nieuwe put kan hier ook een bezwaar aangeven, bijvoorbeeld omdat een bestaande omgeving als voetpad is ingetekend.</p>
+          <table><thead><tr><th>Punt</th><th>Signalen bij nieuwbouw</th></tr></thead><tbody id="fixed11"></tbody></table>
+        </details>
+        <details>
+          <summary>Hoe streng is de ruimtetoets?</summary>
+          <p>De kaart toont rekenpunten. Een bezwaar op een punt zegt niets definitiefs over de hele straat. We onderzochten een vak van 2,50 × 2,50 m, een bedieningsplek van 1,50 × 1,50 m met toegang tot een voetpad en een opstelvak van 10 × 3 m voor de wagen. Het containervak moet op gemeentegrond liggen en erf, rijbaan en voetpad vrijlaten.</p>
+          <p>We toetsen onder meer afstand tot panden, bomen, masten, inritten, fietspaden, water en kruisingen. Daarna zoeken we in verschillende richtingen op en rond de voorgestelde plekken en in de rest van het dorp. Een plaats kan afvallen doordat onze kaart of de modelmaten afwijken van de werkelijke situatie.</p>
+          <p>Openbare kabel- en leidinggegevens zijn onvolledig. Een kaartlijn bij het vak leidt in fase 11 tot een extra controle. Alleen de gemeente en HVC kunnen na inmeten, KLIC en controle van hijsruimte, verkeer en toegankelijkheid de uitvoerbaarheid beoordelen. De uitkomsten zijn geen bewezen optimum.</p>
+          <p>Bronnen van 18–19 december 2026 · gemeentelijke eigendommen en bomen via Schagen, BGT, kadastrale kaart en GWSW via PDOK, Liander Open Data, OpenStreetMap en luchtfoto voorjaar 2026 © Samenwerkingsverband Beeldmateriaal (CC BY).</p>
+        </details>
+      </section>
       <section id="network" hidden>
         <h2>Wat levert een extra locatie op?</h2>
         <p>Met 33 locaties en ombouw worden 142 meer adressen bediend dan in fase 9 ruim. Zes extra locaties leveren in de berekende ombouwvarianten nog zes toewijzingen op. Bij 33 locaties vallen twee paren binnen 100 meter. Zonder T18 bij WH08 verliezen we 29 toewijzingen. Zonder T47 bij WH26 zijn dat er 60.</p>
@@ -112,7 +151,7 @@
         </table>
         <p class="notice">De vier grijze bakken zijn in deze straattelling weggelaten.</p>
         <p id="rights9">De eerste variant gebruikt alleen gemeentegrond zonder vermelde belasting. De tweede voegt plekken toe waar op een deel van het perceel of de toegang een nutsrecht rust. Bij V27N geldt dit voor de toegang. Controleer de precieze ligging van dat recht en het riool.</p>
-        <details>
+        <details id="old-ground">
           <summary>Hoe zijn de nieuwe vakken getoetst?</summary>
           <p>De <a href="https://app.cadac.com/carto/services/schagen/geoserver/wfs?service=WFS&amp;version=2.0.0&amp;request=GetCapabilities">gemeentelijke eigendomskaart van Schagen</a> vermeldt eigendom voor 1/1. Erfpacht, gedeeld eigendom en uitsluitend beperkte rechten vallen af. BGT-erven, rijbanen, inritten, fietspaden en voetpaden blijven vrij van het containervak. Parkeervakken mogen alleen in de ombouwvarianten van fase 10 wijken na herinrichting.</p>
           <p>De <a href="https://www.schagen.nl/sites/default/files/2022-03/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202.pdf#page=104">detailtekening van Schagen</a> vermeldt 1,90 m. We rekenen per bak met 2,50 × 2,50 m, daarnaast 1,50 × 1,50 m voor bediening en een verbinding van 1,50 m breed naar een voetpad. Alleen het proefvak van 10 × 3 m voor de wagen ligt op de rijbaan. Deze rekenmaten zijn aannames.</p>
