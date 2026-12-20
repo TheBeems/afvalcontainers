@@ -4,18 +4,33 @@ import { join } from 'node:path';
 export async function checkResearch(dir) {
   const catalog = JSON.parse(await readFile(join(dir, 'locations.json'), 'utf8'));
   const keys = new Set(['label', 'fixed', 'lat', 'lon', 'name', 'building', 'high', 'flags', 'load', 'assigned', 'unique', 'alone', 'band', 'near25', 'streetCheck']);
-  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9']) {
+  for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9', '10']) {
     if (!catalog[stage]?.length) throw new Error('Missing phase ' + stage);
     for (const info of catalog[stage]) {
       const { points, sites, total, miss, far } = info;
-      if (stage === '9') {
-        const reviews = catalog['9'][0].reviews;
+      if (stage === '9' || stage === '10') {
+        const reviews = catalog[stage][0].reviews;
         const added = points.filter(p => !p.fixed);
         if (total !== 2574 || info.units !== sites || new Set(points.map(p => p.label)).size !== sites ||
             miss !== info.distance + info.pass + info.capacity + 4 || far > info.distance ||
             info.rights !== added.filter(p => reviews[p.label]?.rights).length ||
-            points.some(p => !Number.isInteger(p.assigned) || p.assigned < 1 || p.assigned > 100)) {
-          throw new Error('Check phase 9 coverage and capacity');
+            points.some(p => !Number.isInteger(p.assigned) || p.assigned < (stage === '10' ? 0 : 1) || p.assigned > 100)) {
+          throw new Error('Check coverage and capacity in phase ' + stage);
+        }
+        if (stage === '10') {
+          const parking = added.filter(p => reviews[p.label]?.parking).length;
+          if (![30, 33, 36, 39].includes(sites) || info.parking !== parking || parking > (info.rebuild ? 5 : 0) ||
+              ![info.mean, info.p95, info.higher, info.double, info.pairs, info.minimum].every(Number.isFinite) ||
+              info.minimum < 69.5 || info.far > info.distance || Object.keys(info.impact).length !== added.length ||
+              JSON.stringify(points.filter(p => p.fixed).map(p => [p.label, p.lat, p.lon])) !==
+                JSON.stringify(catalog['9'][1].points.filter(p => p.fixed).map(p => [p.label, p.lat, p.lon]))) {
+            throw new Error('Invalid phase 10 scenario');
+          }
+          for (const p of added) {
+            const item = info.impact[p.label];
+            if (!points.some(q => q.label === item.near && p !== q) || item.meters < 69.5 ||
+                ![item.far, item.loss, item.longer].every(Number.isInteger)) throw new Error('Check impact ' + p.label);
+          }
         }
         for (const p of added) {
           const r = reviews[p.label];
@@ -67,7 +82,7 @@ export async function checkResearch(dir) {
       for (const [field, capacity] of [['load', info.raw], ['assigned', info.units]]) {
         const sum = points.reduce((n, p) => n + p[field], 0);
         const units = points.reduce((n, p) => n + Math.max(1, Math.ceil(p[field] / 100)), 0);
-        if (sum !== (stage === '9' ? total - miss : total) || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
+        if (sum !== (stage === '9' || stage === '10' ? total - miss : total) || (capacity && units !== capacity)) throw new Error('Check totals for phase ' + stage);
       }
     }
   }

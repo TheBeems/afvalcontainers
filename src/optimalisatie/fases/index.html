@@ -63,12 +63,45 @@
       <button id="reset" type="button">Hele dorp</button>
       <div id="legend">
         <span><i class="fixed"></i>Bestaand</span><span id="new-key"><i class="added"></i>Nieuw</span>
+        <span id="parking-key" hidden><i class="parking"></i>Parkeren aanpassen</span>
         <span id="review-key" hidden><span><i class="review0"></i>Ander punt zoeken</span><span><i class="review1"></i>Boom dichtbij</span><span><i class="review2"></i>Veldcontrole</span></span>
         <span id="bands" hidden><span><i class="band0"></i>≤ 2 m</span><span><i class="band1"></i>&gt; 2 t/m 5 m</span><span><i class="band2"></i>&gt; 5 m</span></span>
         <span id="purple-key"><i class="purple"></i><span id="ghost-key">Vorige fase</span></span>
       </div>
     </section>
     <section class="controls">
+      <section id="network" hidden>
+        <h2>Wat levert een extra locatie op?</h2>
+        <p>Met 33 locaties en ombouw worden 142 meer adressen bediend dan in fase 9 ruim. Zes extra locaties leveren in de berekende ombouwvarianten nog zes toewijzingen op. Bij 33 locaties vallen twee paren binnen 100 meter. Zonder T18 bij WH08 verliezen we 29 toewijzingen. Zonder T47 bij WH26 zijn dat er 60.</p>
+        <p id="distribution"></p>
+        <table>
+          <caption>Kies een indeling om die op de kaart te zien.</caption>
+          <thead><tr><th>Locaties</th><th>Bediend</th><th>&gt; 275 m</th><th>Paren<br>&lt; 100 m</th></tr></thead>
+          <tbody id="compare-rows"></tbody>
+        </table>
+        <p class="notice">Behoud laat parkeervakken vrij. Ombouw vraagt aanpassing van parkeerruimte bij maximaal vijf locaties. Eén locatie kan meerdere parkeervakken raken.</p>
+        <p id="reasons"></p>
+        <details>
+          <summary>Welke punten liggen dicht bij elkaar?</summary>
+          <p>De laatste kolom toont de verandering in het aantal bediende adressen als alleen dit punt vervalt. De overige locaties nemen adressen over waar dat kan. Tel deze veranderingen niet bij elkaar op.</p>
+          <table>
+            <thead><tr><th>Punt</th><th>Dichtstbij</th><th>Afstand</th><th>Bij weg­laten</th></tr></thead>
+            <tbody id="impact-rows"></tbody>
+          </table>
+        </details>
+        <details>
+          <summary>Vaker legen of een tweede bak?</summary>
+          <p id="capacity-test"></p>
+          <p>Dit zijn rekenproeven. Vraag HVC hoeveel huishoudens per bak mogelijk zijn bij een andere lediging. De extra bak telt alleen als capaciteit op dezelfde locatie. Een tweede put en de hijsruimte moeten apart worden ingepast.</p>
+        </details>
+        <details>
+          <summary>Hoe zijn de locaties gekozen?</summary>
+          <p>Per scenario blijven de negen bestaande publieke locaties staan. De nieuwe zoekplekken worden gezamenlijk gekozen. Het model beloont bereik en kortere routes, vooral waar de loopafstand boven 275 m komt. Het geeft voorrang aan 150 m tussen locaties en weegt afstanden onder 100 m zwaarder mee.</p>
+          <p id="separation-rule">De ondergrens in de zoekselectie is 70 m bij behoud en 75 m bij ombouw. De grotere aantallen zijn een proef. Bij 39 met behoud van parkeren krijgt T8 geen adressen. Een korte afstand vraagt een reden, bijvoorbeeld ontlasting van een volle bak.</p>
+          <p>Na de selectie verdelen we de adressen opnieuw over de drie dichtstbijzijnde locaties op loopafstand, met één bak per plek. Het gemiddelde en de lange routes gaan over alle 2.570 doorgerekende adressen. Bij het aantal zonder toewijzing tellen ook vier grijze bakken mee.</p>
+          <p>De <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">voorlopige gemeentelijst</a> is gereconstrueerd met dezelfde rekenregels. WH33–35 zijn een uitbreiding uit onze eigen gegevens. De gemeentelijke punten hebben geen gelijke technische toets doorlopen. Alle cijfers zijn eigen modeluitkomsten.</p>
+        </details>
+      </section>
       <section id="ground" hidden>
         <h2>Waar is ruimte?</h2>
         <p id="ground-result"></p>
@@ -78,13 +111,13 @@
           <tbody id="gap-rows"></tbody>
         </table>
         <p class="notice">De vier grijze bakken zijn in deze straattelling weggelaten.</p>
-        <p>De eerste variant gebruikt alleen gemeentegrond zonder vermelde belasting. De tweede voegt plekken toe waar op een deel van het perceel of de toegang een nutsrecht rust. Bij V27N geldt dit voor de toegang. Controleer de precieze ligging van dat recht en het riool.</p>
+        <p id="rights9">De eerste variant gebruikt alleen gemeentegrond zonder vermelde belasting. De tweede voegt plekken toe waar op een deel van het perceel of de toegang een nutsrecht rust. Bij V27N geldt dit voor de toegang. Controleer de precieze ligging van dat recht en het riool.</p>
         <details>
           <summary>Hoe zijn de nieuwe vakken getoetst?</summary>
-          <p>De <a href="https://app.cadac.com/carto/services/schagen/geoserver/wfs?service=WFS&amp;version=2.0.0&amp;request=GetCapabilities">gemeentelijke eigendomskaart van Schagen</a> vermeldt eigendom voor 1/1. Erfpacht, gedeeld eigendom en uitsluitend beperkte rechten vallen af. BGT-erven, rijbanen, inritten, fietspaden, voetpaden en parkeervakken blijven vrij van het containervak.</p>
+          <p>De <a href="https://app.cadac.com/carto/services/schagen/geoserver/wfs?service=WFS&amp;version=2.0.0&amp;request=GetCapabilities">gemeentelijke eigendomskaart van Schagen</a> vermeldt eigendom voor 1/1. Erfpacht, gedeeld eigendom en uitsluitend beperkte rechten vallen af. BGT-erven, rijbanen, inritten, fietspaden en voetpaden blijven vrij van het containervak. Parkeervakken mogen alleen in de ombouwvarianten van fase 10 wijken na herinrichting.</p>
           <p>De <a href="https://www.schagen.nl/sites/default/files/2022-03/Leidraad%20inrichting%20openbare%20ruimte%20%20-%20deel%202.pdf#page=104">detailtekening van Schagen</a> vermeldt 1,90 m. We rekenen per bak met 2,50 × 2,50 m, daarnaast 1,50 × 1,50 m voor bediening en een verbinding van 1,50 m breed naar een voetpad. Alleen het proefvak van 10 × 3 m voor de wagen ligt op de rijbaan. Deze rekenmaten zijn aannames.</p>
           <p>De vakken raken geen bekende kabel- of rioollijn. Bomen en lichtmasten blijven minstens 5 m van het midden. Controleer eigendom, grens, graafruimte, ondergrond via KLIC, kroon, wortels, hijsbereik en veilig stoppen op locatie. De verbinding naar het voetpad kan nieuw werk vragen.</p>
-          <p>Dit is een gedeeltelijke oplossing. De negen bestaande openbare locaties blijven meetellen. WH37 is in deze fase op het BGT-inzamelpunt naast de weg gezet. Bij WH08 vraagt de kaartpositie controle. De eigendomstoets geldt voor nieuwe vakken.</p>
+          <p>Dit is een gedeeltelijke oplossing. De negen bestaande openbare locaties blijven meetellen. WH37 is vanaf fase 9 op het BGT-inzamelpunt naast de weg gezet. Bij WH08 vraagt de kaartpositie controle. De eigendomstoets geldt voor nieuwe vakken.</p>
           <p>Na uitsluiting van De Huisweid tellen 2.574 adressen mee. Hier omvat de uitval ook vier grijze bakken en adressen zonder passende toewijzing bij maximaal 100 huishoudens per bak en de drie kortste looproutes per pas. De eerdere fasen tellen anders. De aantallen zijn geen bewezen minimum.</p>
           <p>Bronnen · Schagen, Gem. kad. eigendommen en bomen via WFS, 19 december 2026. BGT, kadastrale kaart, GWSW en luchtfoto voorjaar 2026 © Samenwerkingsverband Beeldmateriaal (CC BY) via PDOK. Liander Open Data (CC BY 4.0). Zie ook fase 7 en 8.</p>
         </details>

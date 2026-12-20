@@ -16,7 +16,8 @@ const stages = [
   ['6', 'Gemeentelijst en eigen plan', 'Eigen berekening met de voorlopige locaties van Schagen. Vergelijk ook de lijst met WH33–35 erbij en het plan uit fase 5. De ondergrond telt vanaf fase 7 mee.'],
   ['7', 'Wat ligt er onder de grond?', 'De kleur van elk nieuw punt toont de afstand tot de dichtstbijzijnde openbare kaartlijn voor stroom, gas of riolering. De werkelijke ligging en diepte zijn onzeker.'],
   ['8', 'Ruimte, verkeer en looproutes', 'V27 op de doorgaande weg vervalt. V27N ligt in de berm bij de Oudevaart, op basis van de schets van WH22. Selecteer het punt voor de luchtfoto en de verkeerstoets.'],
-  ['9', 'Ruimte op gemeentegrond', 'Alle nieuwe vakken liggen volgens de kaarten volledig op gemeentegrond, buiten rijbaan en erf. Kies een punt om het vak en de toegang op de luchtfoto te zien.']
+  ['9', 'Ruimte op gemeentegrond', 'Alle nieuwe vakken liggen volgens de kaarten volledig op gemeentegrond, buiten rijbaan en erf. Kies een punt om het vak en de toegang op de luchtfoto te zien.'],
+  ['10', 'Spreiding en bereik', 'Vergelijk 30, 33, 36 en 39 locaties. Kies een punt om te zien wat er voor bewoners verandert als die plek vervalt.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -45,8 +46,9 @@ async function get(url) {
 const photoLayers = L.layerGroup().addTo(map);
 const statusNames = ['Ander punt zoeken', 'Boom binnen 5 m', 'Ter plaatse toetsen'];
 const phase9 = () => catalog['9'].includes(current);
-const reviewing = () => phase9() || catalog['8'].includes(current);
-const reviewFor = p => phase9() ? catalog['9'][0].reviews[p.label] : reviewing() ? catalog['8'][0].reviews[p.label] : null;
+const phase10 = () => catalog['10'].includes(current);
+const reviewing = () => phase10() || phase9() || catalog['8'].includes(current);
+const reviewFor = p => phase10() ? catalog['10'][0].reviews[p.label] : phase9() ? catalog['9'][0].reviews[p.label] : reviewing() ? catalog['8'][0].reviews[p.label] : null;
 const aerialUrl = label => '../../data/research/aerial/' + label + '.jpg';
 
 function clearPhoto() {
@@ -104,12 +106,19 @@ function showLocation(p) {
   el('space-key').hidden = !r.space;
   if (r.space) {
     el('advice').textContent = 'Gemeente Schagen · ' + r.parcel;
-    el('finding').textContent = r.note;
+    el('finding').textContent = p.assigned === 0 ? 'Deze plek heeft geen toewijzingen en kan vervallen. ' + r.note : r.note;
     el('terrain').textContent = 'Vanaf de vakrand tot de rijbaan ' + meters(r.road) + ', tot de perceelgrens ' + meters(r.boundary) +
       ' en tot het gebouw ' + meters(r.building) + '. Dichtstbijzijnde boom vanaf het midden op ' + meters(r.tree) + '.';
     el('walking').textContent = 'Bedieningsruimte van 1,50 × 1,50 m. Vanaf het midden daarvan is het ' + meters(r.path) + ' tot het voetpad. Controleer de verharding en het hoogteverschil.';
     el('traffic').textContent = 'Het proefvak voor de wagen past. De dichtstbijzijnde wegsplitsing ligt op ' + meters(r.junction) + ' van het midden van het proefvak. Beoordeel de oversteek en het zicht bij het legen.';
     el('service-info').textContent = p.assigned + ' adressen bij één bak. Controleer de plek met HVC, gemeente en bewoners.';
+    if (phase10()) {
+      const impact = current.impact[p.label];
+      el('service-info').textContent = p.assigned + ' adressen bij deze bak. De dichtstbijzijnde andere locatie is ' +
+        (impact.near === 'Noord' ? 'V27N' : impact.near) + ' op ' + meters(impact.meters) + '. Zonder deze plek verandert het aantal toewijzingen met ' +
+        signed(-impact.loss) + '. Voor ' + impact.longer + ' adressen wordt de kortste route meer dan 50 m langer. ' +
+        impact.far + ' extra adressen komen boven 275 m.';
+    }
     drawPhoto(p, r, false);
     return;
   }
@@ -147,13 +156,76 @@ function choosePoint(i) {
   }
 }
 
+function networkSummary() {
+  const plan = current;
+  const base = catalog['10'][0];
+  const reference = base.reference[2];
+  const served = info => info.total - info.miss;
+  const name = code => code === 'Noord' ? 'V27N' : code;
+  el('special').textContent = 'Tegenover fase 9 ruim · ' + signed(served(plan) - served(reference)) +
+    ' toewijzingen en ' + signed(plan.far - reference.far) + ' routes boven 275 m. ' +
+    (plan.parking ? 'Herinrichting van parkeerruimte bij ' + plan.parking + ' locaties.' : 'Alle parkeervakken blijven behouden.');
+  el('capacity').textContent = 'Kortste looproute gemiddeld ' + meters(plan.mean) + ' · 95% loopt hoogstens ' +
+    meters(plan.p95) + '. ' + plan.pairs + ' locatieparen binnen 100 m.';
+  el('compare-rows').replaceChildren();
+  const ordered = [...catalog['10']].sort((a, b) => a.sites - b.sites || Number(a.rebuild) - Number(b.rebuild));
+  for (const info of [...ordered, ...base.reference]) {
+    const row = el('compare-rows').insertRow();
+    const cell = row.insertCell();
+    const index = catalog['10'].indexOf(info);
+    if (index >= 0) {
+      const link = document.createElement('a');
+      link.href = index ? '#10-' + index : '#10';
+      link.textContent = info.sites + (info.rebuild ? ' · ombouw' : ' · behoud');
+      link.setAttribute('aria-label', info.label);
+      if (info === plan) {
+        row.classList.add('active');
+        link.setAttribute('aria-current', 'true');
+      }
+      cell.append(link);
+    } else {
+      cell.textContent = info.label + ' (' + info.sites + ')';
+    }
+    for (const value of [served(info), info.far, info.pairs]) row.insertCell().textContent = fmt(value);
+  }
+  el('distribution').textContent = 'Kleinste tussenafstand ' + meters(plan.minimum) + '. ' + plan.near150 +
+    ' paren liggen binnen 150 m. Bij ' + plan.little + ' nieuwe plekken kost weglaten hooguit één toewijzing.';
+  const empty = plan.points.filter(p => !p.assigned).map(p => p.label);
+  if (empty.length) el('distribution').textContent += ' Geen toewijzingen bij ' + empty.join(', ') + '. Deze variant dient alleen als grensgeval.';
+  el('reasons').textContent = 'Van de ' + plan.miss + ' adressen zonder toewijzing halen ' + plan.distance +
+    ' de twee afstanden niet bij dezelfde plek. De afvalpas sluit er nog ' + plan.pass +
+    ' uit en de capaciteit nog ' + plan.capacity + '. Vier adressen houden in het model de grijze bak.';
+  el('capacity-test').textContent = 'Bij 120 in plaats van 100 huishoudens per bak kunnen ' + plan.higher +
+    ' extra adressen worden toegewezen. ' + (plan.double ? 'Eén extra bak bij ' + name(plan.doubleSite) +
+    ' zou maximaal ' + plan.double + ' extra adressen bedienen.' : 'Een tweede bak op één plek levert geen extra toewijzingen op.');
+  const list = el('impact-rows');
+  list.replaceChildren();
+  const entries = Object.entries(plan.impact).sort((a,b) => a[1].meters - b[1].meters);
+  for (const [code, value] of entries) {
+    const index = plan.points.findIndex(p => p.label === code);
+    const row = list.insertRow();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name(code);
+    button.setAttribute('aria-label', siteName(plan.points[index]));
+    button.onclick = () => choosePoint(index);
+    row.insertCell().append(button);
+    for (const item of [name(value.near), meters(value.meters), signed(-value.loss)]) row.insertCell().textContent = item;
+    if (value.meters < 100) row.classList.add('close-pair');
+  }
+}
+
 function showReview() {
   const active = reviewing();
+  const network = phase10();
+  el('network').hidden = !network;
+  el('rights9').hidden = network;
+  el('parking-key').hidden = !network || !current.parking;
   el('purple-key').hidden = active;
   el('north-btn').hidden = !current.points.some(p => ['V27N', 'Noord'].includes(p.label));
-  el('review').hidden = el('review-key').hidden = !active || phase9();
-  el('ground').hidden = !phase9();
-  if (phase9()) {
+  el('review').hidden = el('review-key').hidden = !active || phase9() || network;
+  el('ground').hidden = !phase9() && !network;
+  if (phase9() || network) {
     el('balance-wrap').hidden = el('ghost-wrap').hidden = el('delta').hidden = true;
     el('new-key').hidden = false;
     el('capacity').textContent = current.units + ' bakken · maximaal 100 adressen per bak · gemiddeld ' + meters(current.balancedAvg) + ' lopen bij toewijzing';
@@ -170,7 +242,9 @@ function showReview() {
       row.insertCell().textContent = fmt(count);
     }
     el('ground-result').textContent = (current.rights ? current.rights + ' nieuwe plekken vragen controle van een nutsrecht. ' : '') +
-      'Alle ingetekende parkeervakken blijven vrij. ' + current.detour + ' adressen lopen meer dan 50 m extra.';
+      current.detour + ' adressen lopen meer dan 50 m extra door de toewijzing.';
+    if (network) networkSummary();
+    else el('ground-result').textContent += ' Alle ingetekende parkeervakken blijven vrij.';
     return;
   }
   if (!active) return;
@@ -217,11 +291,11 @@ function drawSites() {
   current.points.forEach((p, i) => {
     const kind = p.fixed ? 'fixed' : 'added';
     const review = reviewFor(p);
-    const title = siteName(p) + (review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
+    const title = siteName(p) + (review?.parking === true ? ' · Parkeerruimte herinrichten' : review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
     const label = el('loads').checked ? String(amount) : p.label === 'V27N' || p.label === 'Noord' ? '27N' : p.fixed ? p.label : p.label.replace(/^WH/, '');
-    const icon = L.divIcon({ className: 'pin ' + kind + (review && !phase9() ? ' review' + review.status : p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
+    const icon = L.divIcon({ className: 'pin ' + kind + (review?.parking === true ? ' parking' : review && !phase9() && !phase10() ? ' review' + review.status : p.band == null ? '' : ' band' + p.band), html: escapeHtml(label), iconSize: null });
     const marker = L.marker(pos(p), { title, icon }).addTo(layers.sites);
     marker.getElement().dataset.short = el('loads').checked ? label : label.slice(-2);
     markers.push(marker);
@@ -236,7 +310,7 @@ function drawSites() {
     if (p.flags) lines.push('Gebouw ' + meters(p.building) + ' · hoog object ' + meters(p.high), ...p.flags);
     if (p.band != null) {
       if (p.band === 1 && p.near25) lines.push('Kaartlijn binnen 2,5 m');
-      if (p.streetCheck) lines.push('Controleer ook put, kast of lichtmast');
+if (p.streetCheck) lines.push('Controleer ook put, kast of lichtmast');
       lines.push('Controle ter plaatse en KLIC blijven nodig');
     }
     if (p.unique != null) lines.push('Bij vervallen zonder vervanging', p.unique + ' extra buiten de eisen', p.alone + ' extra boven 275 m lopen', p.band == null ? 'Ondergrond nog te toetsen' : 'Uitval berekend zonder verschuiving');
@@ -360,7 +434,7 @@ function showSummary(stage, variant) {
   el('total').textContent = info.sites;
   el('added').textContent = current.points.filter(p => !p.fixed).length;
   el('miss').textContent = info.miss;
-  el('miss-label').textContent = phase9() ? 'Niet toegewezen' : 'Uitzonderingen';
+  el('miss-label').textContent = phase9() || phase10() ? 'Niet toegewezen' : 'Uitzonderingen';
   el('coverage').textContent = fmt(info.total - info.miss) + ' van ' + fmt(info.total) +
     (info.far == null ? ' binnen 150 m' : ' binnen beide grenzen · ' + info.far + ' verder dan 275 m lopen');
   const compare = id === '6' || id === '7';

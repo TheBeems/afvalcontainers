@@ -7,6 +7,27 @@ for (const width of [1280, 390]) {
     page.on('pageerror', e => errors.push(e.message));
     page.on('response', r => { if (r.status() >= 400) errors.push(r.url()); });
     await page.goto('/optimalisatie/fases/');
+    await expect(page.locator('#heading')).toContainText('Fase 10');
+    await expect(page.locator('#compare-rows tr')).toHaveCount(11);
+    await expect(page.locator('#scenario option')).toHaveCount(8);
+    await expect(page.locator('#coverage')).toContainText('2.198 van 2.574');
+    await expect(page.locator('.pin.parking')).toHaveCount(5);
+    await page.selectOption('#spot', '9');
+    await expect(page.locator('#service-info')).toContainText('dichtstbijzijnde andere locatie');
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /T\d+\.jpg/);
+    await page.click('#reset');
+    for (const [index, count, served] of [[1,30,'2.170'],[2,36,'2.203'],[3,39,'2.204'],[4,30,'2.000'],[5,33,'1.999'],[6,36,'2.002'],[7,39,'2.004'],[0,33,'2.198']]) {
+      await page.selectOption('#scenario', String(index));
+      await expect(page.locator('#coverage')).toContainText(served + ' van 2.574');
+      await expect(page.locator('.pin')).toHaveCount(count);
+      await expect(page.locator('.pin.parking')).toHaveCount(index < 4 ? 5 : 0);
+      await expect(page.locator('#impact-rows tr')).toHaveCount(count - 9);
+    }
+    await page.locator('#network summary').first().click();
+    await page.locator('#impact-rows button').first().click();
+    await expect(page.locator('#field')).toBeVisible();
+    await page.click('#reset');
+    await page.click('#steps a[href="#9"]');
     await expect(page.locator('#heading')).toContainText('Fase 9');
     await expect(page.locator('#ground')).toBeVisible();
     await expect(page.locator('#special')).toContainText('36,3% zonder toewijzing');

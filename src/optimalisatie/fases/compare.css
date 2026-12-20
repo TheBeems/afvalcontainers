@@ -114,3 +114,19 @@ details { margin-top: 16px; }
 #ground caption { text-align: left; font-weight: 700; padding: 8px 0; }
 #ground th:first-child, #ground td:first-child { text-align: left; }
 #miss-label { display: block; font-size: 12px; }
+#network { margin-bottom: 18px; }
+#network p, #network caption { font-size: 14px; line-height: 1.45; }
+#network caption { text-align: left; padding: 0 0 8px; }
+#network table { width: 100%; font-size: 13px; }
+#network th, #network td { padding: 7px 4px; text-align: right; font-variant-numeric: tabular-nums; }
+#network th:first-child, #network td:first-child { text-align: left; }
+#network a { display: block; }
+#network details { margin: 10px 0; }
+#network .close-pair { background: #fff3db; }
+#impact-rows button { cursor: pointer; color: var(--ink); min-height: 32px; min-width: 42px; border: 1px solid #aebfc2; background: white; border-radius: 5px; }
+#map .pin.parking, #parking-key i { background: #a64406; }
+#parking-key[hidden] { display: none; }
+@media (max-width: 420px) {
+  #network table { font-size: 12px; }
+  #network th, #network td { padding: 6px 2px; }
+}
