@@ -18,9 +18,9 @@
   </header>
   <main>
     <section class="intro">
-      <div class="eyebrow">Onderzoek · 20 december 2026</div>
+      <div class="eyebrow">Onderzoek · 22 december 2026</div>
       <h1>Vergelijk de fasen</h1>
-      <p>Dit onderzoek gebruikt de eerdere locaties. De <a href="../../warmenhuizen/#kaart">actuele kaart</a> en <a href="../../analyses/">loopafstanden</a> volgen de 24 gepubliceerde tekeningen.</p>
+      <p class="notice">Fase 12 gebruikt de <a href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-44716/1/bijlage/exb-2026-44716.pdf">24 gemeentelijke tekeningen</a>. De eerdere fasen tonen de toen bekende locaties.</p>
       <nav id="steps" aria-label="Onderzoeksfasen"></nav>
       <div id="status" role="status">Kaart laden…</div>
       <noscript>Schakel JavaScript in om de kaarten te vergelijken.</noscript>
@@ -41,6 +41,7 @@
         <label id="ghost-wrap"><input type="checkbox" id="ghost"><span id="ghost-label">Vorige locaties tonen in paars</span></label>
         <p class="notice" id="delta"></p>
         <p id="reference11" class="notice" hidden><a href="#11-1">Gemeentelijst met WH33–35</a> · <a href="#11-1-WH33">WH33</a> · <a href="#11-1-WH34">WH34</a> · <a href="#11-1-WH35">WH35</a></p>
+        <p id="reference12" class="notice" hidden><a href="#12-1">Gemeente</a> · <a href="#12">Voorkeursvariant</a> · <a href="#12-1-WH22">WH22-1</a> · <a href="#12-1-WH33">WH33</a> · <a href="#12-1-WH34">WH34</a> · <a href="#12-1-WH35">WH35</a></p>
         <label for="spot">Bekijk een locatie</label>
         <select id="spot"></select>
         <button type="button" id="north-btn" hidden>Bekijk V27N bij de Oudevaart</button>
@@ -48,6 +49,7 @@
           <h2 id="field-name"></h2>
           <strong id="advice"></strong>
           <p id="finding"></p>
+          <p id="drawing-note" class="notice" hidden><a id="drawing" href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-44716/1/bijlage/exb-2026-44716.pdf">Tekening</a><br><span id="prior"></span></p>
           <label id="alternate-wrap"><input type="checkbox" id="alternate">Bekijk het afzonderlijke alternatief</label>
           <label><input type="checkbox" id="outlines" checked>Toon de kaartlagen op de foto</label>
           <p class="notice" id="photo-key">Geel is 5 m rond het punt. Oranje is het proefvak voor de wagen. Blauw is voetpad, groen is boom en wit gestreept is perceelgrens.</p>
@@ -83,7 +85,30 @@
         </table>
         <p class="notice">Parkeren telt plekken die herinrichting vragen. Eén plek kan meerdere vakken raken. Een streepje betekent dat de ingreep bij de kaartpunten onbekend is.</p>
         <p id="spacing11"></p>
-        <details>
+        <section id="comparison12" hidden>
+          <h2>Wat verandert er voor bewoners?</h2>
+          <table>
+            <caption>Beide plannen op dezelfde 2.574 adressen</caption>
+            <thead><tr><th>Uitkomst</th><th>Gemeente</th><th>Voorkeur</th></tr></thead>
+            <tbody id="metrics12"></tbody>
+          </table>
+          <p>Onze variant verkort de gemiddelde route. Voor de bewoners die het verst moeten lopen valt de vergelijking anders uit. Het maximum ligt hoger en meer adressen krijgen een omweg van meer dan 50 meter. Het 95e percentiel geeft aan hoe ver 95% van de adressen hoogstens loopt naar de dichtstbijzijnde locatie.</p>
+          <p>Ten opzichte van de gemeentelijke kaart in <a href="#11">fase 11</a> blijft het aantal toewijzingen bij de gemeente gelijk. Tien adressen krijgen nu wel een toewijzing en tien andere verliezen die. Het aantal kortste routes boven 275 meter stijgt van 134 naar 137.</p>
+          <details>
+            <summary>Verschil per straat</summary>
+            <p>Winst en verlies tellen adressen die alleen in de voorkeursvariant of alleen bij de gemeente een toewijzing krijgen. De laatste twee kolommen tellen kortste routes boven 275 m bij de gemeente (Gem.) en in de voorkeursvariant (Voork.).</p>
+            <table>
+              <thead><tr><th>Straat</th><th>Winst</th><th>Verlies</th><th>Gem.</th><th>Voork.</th></tr></thead>
+              <tbody id="streets12"></tbody>
+            </table>
+          </details>
+          <details>
+            <summary>Waarom wijkt dit af van de dorpskaart?</summary>
+            <p>We gebruiken het netwerk van fase 11 met geschatte aansluitstukken van woning en container tot het pad. Van 2.581 woonadressen vallen er zeven op De Huisweid buiten de vergelijking. Vier adressen houden hun grijze bak en tellen als niet toegewezen. Voor de overige 2.570 vergelijken we alle openbare locaties. De negen bestaande punten blijven gelijk, inclusief de eerdere correctie van WH37.</p>
+            <p>Van de drie kortste routes moet er één naar een container gaan die binnen 150 m hemelsbreed én 275 m lopen ligt. Elke bak bedient hoogstens 100 adressen. Ook locaties met ruimtelijke bezwaren tellen mee. De <a href="../../analyses/">gewone kaartanalyse</a> gebruikt een ander netwerk en een andere adresselectie, zonder deze capaciteitsgrens.</p>
+          </details>
+        </section>
+        <details id="variants11">
           <summary>Wat betekenen de varianten?</summary>
           <p>De <a href="https://www.schagen.nl/plaatsing-ondergrondse-restafvalcontainers-warmenhuizen">voorlopige gemeentelijst</a> is in dit onderzoek uitgebreid met WH33–35. Dit is onze referentie. WH34 en WH35 zijn indicatief. Bij twee wissels vervangen we alleen WH15 door T30 aan de Posthoorn en WH17 door T42 bij Beuninge. De overige kaartpunten blijven staan, ook waar de ruimtetoets een probleem signaleert.</p>
           <p>De serie van 28 tot 33 locaties zoekt ruimte buiten erf en rijbaan. De varianten verschillen in bereik, aantal lange routes en parkeerwerk. Bij 31 locaties vergelijken we ook twee plannen die op hoogstens vijf plekken parkeerruimte aanpassen. Bij 33 testen we wat minimaal 100 m tussen alle locaties kost.</p>
@@ -91,6 +116,11 @@
         </details>
         <h2>Toets van de gemeentelijke kaart</h2>
         <p id="audit-summary"></p>
+        <div id="audit12" hidden>
+          <p id="alerts12"></p>
+          <p>De punten zijn afgeleid uit de tekeningen. Ook voor de semi-ondergrondse WH01, WH34 en WH35 gebruiken we het standaardvak van fase 11. Afwijkende maten, nieuw aan te leggen paden of een andere manier van legen kunnen de uitkomst veranderen.</p>
+          <p>Bij WH22-1 en WH33 past het opstelvak, maar het model vindt geen toegang naar een bestaand voetpad. Het oude proefvak bij WH22 is apart als alternatief getoetst. Het telt niet mee in de routes van het gemeenteplan.</p>
+        </div>
         <p>Kies een code voor de luchtfoto. De afstand is de verschuiving naar de dichtstbijzijnde gevonden plek. Die kan al voor een andere locatie nodig zijn.</p>
         <table>
           <caption>24 voorstellen, inclusief WH33–35</caption>
@@ -106,7 +136,8 @@
           <summary>Hoe streng is de ruimtetoets?</summary>
           <p>De kaart toont rekenpunten. Een bezwaar op een punt zegt niets definitiefs over de hele straat. We onderzochten een vak van 2,50 × 2,50 m, een bedieningsplek van 1,50 × 1,50 m met toegang tot een voetpad en een opstelvak van 10 × 3 m voor de wagen. Het containervak moet op gemeentegrond liggen en erf, rijbaan en voetpad vrijlaten.</p>
           <p>We toetsen onder meer afstand tot panden, bomen, masten, inritten, fietspaden, water en kruisingen. Daarna zoeken we in verschillende richtingen op en rond de voorgestelde plekken en in de rest van het dorp. Een plaats kan afvallen doordat onze kaart of de modelmaten afwijken van de werkelijke situatie.</p>
-          <p>Openbare kabel- en leidinggegevens zijn onvolledig. Een kaartlijn bij het vak leidt in fase 11 tot een extra controle. Alleen de gemeente en HVC kunnen na inmeten, KLIC en controle van hijsruimte, verkeer en toegankelijkheid de uitvoerbaarheid beoordelen. De uitkomsten zijn geen bewezen optimum.</p>
+          <p>Het vak blijft meer dan 25 cm van de rijbaan en meer dan 3 m van een pand. Het midden blijft meer dan 5 m van een boom of mast, 3,5 m van water, 3 m van een fietspad en 2,25 m van een inrit. Het model zoekt een aansluiting van hoogstens 13 m op een voetpad en houdt het midden van het opstelvak minimaal 13 m van een kruising. Na een afwijzing kunnen vervolgstappen vervallen. Dit zijn onderzoekscriteria.</p>
+          <p>Openbare kabel- en leidinggegevens zijn onvolledig. Een kaartlijn bij het vak leidt in fase 11 en 12 tot een extra controle. Alleen de gemeente en HVC kunnen na inmeten, KLIC en controle van hijsruimte, verkeer en toegankelijkheid de uitvoerbaarheid beoordelen. De uitkomsten zijn geen bewezen optimum.</p>
           <p>Bronnen van 18–19 december 2026 · gemeentelijke eigendommen en bomen via Schagen, BGT, kadastrale kaart en GWSW via PDOK, Liander Open Data, OpenStreetMap en luchtfoto voorjaar 2026 © Samenwerkingsverband Beeldmateriaal (CC BY).</p>
         </details>
       </section>

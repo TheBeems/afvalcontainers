@@ -148,3 +148,11 @@ details { margin-top: 16px; }
   #municipal td, #municipal th { padding-inline: 2px; }
   #legend { flex-wrap: wrap; }
 }
+
+#steps { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#steps a { display: block; }
+#reference12 a { display: inline-block; padding-block: 3px; }
+#municipal #metrics12 td:first-child, #municipal #streets12 td:first-child { overflow-wrap: anywhere; }
+#municipal #metrics12 tr:nth-child(odd) { background: #eff6f5; }
+#municipal #streets12 td:first-child { max-width: 105px; }
+#municipal #comparison12 th { color: var(--green); }
