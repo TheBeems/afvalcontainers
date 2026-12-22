@@ -11,6 +11,7 @@ import {
   readPlacesManifest,
   resolveProjectPath
 } from '../places.mjs';
+import { RESIDENTIAL_RADIUS_METERS } from '../../src/shared/coverage.js';
 import { escapeHtml } from '../../src/shared/html.js';
 import { formatDuration, formatMeters, formatPercent } from '../../src/shared/format.js';
 import {
@@ -51,7 +52,7 @@ const ANALYSIS_HEADER_DESCRIPTIONS = {
   'P90': 'De afstand waar 90% van de adressen onder blijft. Alleen de laatste 10% loopt verder dan dit.',
   'Max.': 'De grootste loopafstand in deze groep adressen.',
   'Max. afstand': 'De grootste loopafstand voor adressen waarvoor deze container de dichtstbijzijnde is.',
-  '>=150 m': 'Het aantal adressen dat 150 meter of meer moet lopen naar de dichtstbijzijnde container.',
+  '>150 m': 'Het aantal adressen dat meer dan 150 meter moet lopen naar de dichtstbijzijnde container.',
   '>275 m': 'Het aantal adressen dat verder dan 275 meter moet lopen naar de dichtstbijzijnde container.',
   'Straten gem. >=150 m': 'Het aantal straten waarvan de gemiddelde loopafstand 150 meter of meer is.'
 };
@@ -501,7 +502,7 @@ function summarizeRows(rows) {
   const sortedDistances = rows.map((row) => row.walkingDistance).sort((a, b) => a - b);
   const totalDistance = rows.reduce((sum, row) => sum + row.walkingDistance, 0);
   const totalDuration = rows.reduce((sum, row) => sum + (row.walkingDuration || 0), 0);
-  const over150Count = rows.filter((row) => row.walkingDistance >= 150).length;
+  const over150Count = rows.filter((row) => row.walkingDistance > RESIDENTIAL_RADIUS_METERS).length;
   const over275Count = rows.filter((row) => row.walkingDistance > 275).length;
   const maxRow = rows.reduce((current, row) => (
     !current || row.walkingDistance > current.walkingDistance ? row : current
@@ -798,6 +799,11 @@ ${seoBlock}
     <p>Adressen komen uit PDOK BAG en de grens van de bebouwde kom uit PDOK BRT TOP10NL. Containerlocaties worden per dorp handmatig beheerd. Per adres selecteert de generator eerst de zes hemelsbreed dichtste toegankelijke rest- en semi-restcontainers. OSRM vergelijkt vervolgens de loopafstanden van deze kandidaten; de beste drie worden opgeslagen en de beste route bepaalt de kleur van het adres.</p>
     <p>Bij nieuw gegenereerde datasets wordt ieder BAG-adres aan een verblijfsobject gekoppeld en alleen behouden wanneer het gebruiksdoel <code>woonfunctie</code> bevat. Gemengde functies tellen mee; woonfunctie bewijst niet dat een adres momenteel bewoond is. De berekende looptijd is een schatting bij 4 km per uur. Wanneer alleen de getekende routegeometrie ontbreekt, kan de browser die live via OSRM ophalen zonder de opgeslagen afstand of categorie te wijzigen.</p>
 
+    <p>De routeplanner koppelt het adrespunt en de container aan het loopnetwerk. Alleen de afstand tussen die twee aansluitpunten telt mee. De stukken van de voordeur naar het pad en van het pad naar de container kunnen ontbreken. Liggen beide aansluitpunten dicht bij elkaar, dan kan de berekende afstand zelfs korter zijn dan de hemelsbrede afstand tussen de kaartpunten.</p>
+
+    <h3>Locaties in Warmenhuizen</h3>
+    <p>Voor de 24 nieuwe restafvalcontainers hebben we de <a href="https://repository.officiele-overheidspublicaties.nl/externebijlagen/exb-2026-44716/1/bijlage/exb-2026-44716.pdf">gemeentelijke tekeningen</a> op schaal 1 op 200 vergeleken met wegen en gebouwen uit de <a href="https://api.pdok.nl/lv/bgt/ogc/v1/">Basisregistratie Grootschalige Topografie</a>. De kaartpunten zijn schattingen van het midden van de ingetekende containers. WH22 op de kaart is WH22-1 bij Oudevaart 83 op blad 17. WH01, WH34 en WH35 zijn semi-ondergrondse containers.</p>
+
     <h2>Waarom deze methode?</h2>
     <p>De gemeente Schagen noemt een afstand van maximaal ongeveer 275 meter. Deze website maakt zichtbaar wat dat in de praktijk betekent per straat en per adres.</p>
     <p>De analyse is vooraf gemaakt met openbare adres- en kaartgegevens. De uitkomst is bedoeld als hulpmiddel voor bewoners: waar is de afstand beperkt, waar wordt het onhandig en welke adressen vragen extra aandacht?</p>
@@ -1049,7 +1055,7 @@ function renderPlaceAnalysisSection(analysis, { hidden = false } = {}) {
     'Mediaan',
     'P90',
     'Max.',
-    '>=150 m',
+    '>150 m',
     '>275 m',
     'Meest dichtbij'
   ];
@@ -1060,7 +1066,7 @@ function renderPlaceAnalysisSection(analysis, { hidden = false } = {}) {
       <div class="metric"><strong>${formatInteger(totalAddresses)}</strong><span>adressen binnen de bebouwde kom</span></div>
       <div class="metric"><strong>${escapeHtml(formatMeters(summary.averageWalkingDistance))}</strong><span>gemiddelde loopafstand</span></div>
       <div class="metric"><strong>${escapeHtml(formatDuration(summary.averageWalkingDuration))}</strong><span>gemiddelde looptijd bij 4 km/u</span></div>
-      <div class="metric"><strong>${formatInteger(longDistanceCount)}</strong><span>adressen op 150 meter of meer (${escapeHtml(formatPercent(longDistanceCount, totalAddresses))})</span></div>
+      <div class="metric"><strong>${formatInteger(longDistanceCount)}</strong><span>adressen op meer dan 150 meter (${escapeHtml(formatPercent(longDistanceCount, totalAddresses))})</span></div>
     </div>
     <p class="note">Er ${(counts.over_275 || 0) === 1 ? 'ligt' : 'liggen'} in ${escapeHtml(place.name)} ${formatInteger(counts.over_275 || 0)} adres${(counts.over_275 || 0) === 1 ? '' : 'sen'} boven 275 meter (${escapeHtml(formatPercent(counts.over_275 || 0, totalAddresses))}). Dat maakt vooral straten met veel rode en donkerrode adressen belangrijk voor overleg over locatiekeuzes.</p>
 
@@ -1071,7 +1077,7 @@ function renderPlaceAnalysisSection(analysis, { hidden = false } = {}) {
     <h3>Meeste adressen boven 275 meter</h3>
     ${renderAnalysisTable(streetHeaders, slices.over275Top, (row) => renderStreetRow(place, row))}
 
-    <h3>Meeste adressen op 150 meter of meer</h3>
+    <h3>Meeste adressen op meer dan 150 meter</h3>
     ${renderAnalysisTable(streetHeaders, slices.over150Top, (row) => renderStreetRow(place, row))}
 
     <h3>Beste dekking bij grotere straten</h3>
@@ -1089,7 +1095,7 @@ function renderPlaceAnalysisSection(analysis, { hidden = false } = {}) {
     <h2>Containerbereik ${escapeHtml(place.name)}</h2>
     <p class="note">Deze tabel telt voor hoeveel adressen een container de dichtstbijzijnde optie is. Dit is geen capaciteitsberekening, omdat afvalvolume en ledigingsfrequentie niet in de dataset zitten.</p>
     ${renderAnalysisTable(
-    ['Container', 'Dichtstbij voor adressen', 'Gem. afstand', 'Max. afstand', '>=150 m', '>275 m'],
+    ['Container', 'Dichtstbij voor adressen', 'Gem. afstand', 'Max. afstand', '>150 m', '>275 m'],
     analysis.containerStats,
     (row) => renderContainerRow(place, row)
   )}
@@ -1204,7 +1210,7 @@ function renderPositiveThemeTable(data) {
 
 function renderBottleneckTable(data) {
   return renderSurveyTable(
-    ['Straat', 'Reacties', 'Nee', 'Gem. loopafstand', '>=150 m', '>275 m', 'Dichtstbij'],
+    ['Straat', 'Reacties', 'Nee', 'Gem. loopafstand', '>150 m', '>275 m', 'Dichtstbij'],
     data.distanceAndConcernBottlenecks.map((row) => [
       escapeHtml(row.label),
       formatSurveyCount(row.total),
@@ -1238,7 +1244,7 @@ function renderStreetSurveyTable(data) {
   ]);
 
   return renderSurveyTable(
-    ['Straatgroep', 'Reacties', 'Nee', 'Gem. loopafstand', '>=150 m', '>275 m'],
+    ['Straatgroep', 'Reacties', 'Nee', 'Gem. loopafstand', '>150 m', '>275 m'],
     rows,
     { minWidth: 840 }
   );
@@ -1512,6 +1518,7 @@ ${seoBlock}
 
     <section aria-labelledby="survey-distance">
       <h2 id="survey-distance">Afstand versus acceptatie</h2>
+      <p class="note">De afstandsgroepen in deze tabel komen uit de enquête. De vergelijking per straat hieronder gebruikt de opnieuw berekende loopafstanden op de huidige kaart.</p>
       <p class="note">De enquête laat een duidelijk patroon zien. Binnen 100 meter is nog steeds een meerderheid tegen, maar boven 150 meter neemt de afwijzing sterk toe en boven 275 meter is vrijwel iedereen tegen.</p>
       ${renderDistanceBandTable(data)}
     </section>
@@ -1935,7 +1942,7 @@ ${seoBlock}
     </nav>
 
     <h1>Analyses loopafstanden restafvalcontainers</h1>
-    <p class="lead">Deze pagina vat de vooraf berekende loopafstanden samen per dorp, straat en dichtstbijzijnde container. De cijfers komen uit dezelfde JSON-data als de kaart.</p>
+    <p class="lead">Deze pagina vat de vooraf berekende loopafstanden samen per dorp, straat en dichtstbijzijnde container. De afstand geldt voor het deel van de route over het <a href="../methodiek/">loopnetwerk</a>. De stukken tussen de kaartpunten en dat netwerk tellen niet mee.</p>
 
     <div class="analysis-selector">
       <label for="analysis-place-select">Selecteer dorp</label>
@@ -1946,7 +1953,7 @@ ${seoBlock}
 
     <h2>Vergelijking per dorp</h2>
     ${renderAnalysisTable(
-    ['Dorp', 'Adressen', 'Gem. afstand', 'Gem. tijd', '>=150 m', '>275 m', 'Straten', 'Straten gem. >=150 m'],
+    ['Dorp', 'Adressen', 'Gem. afstand', 'Gem. tijd', '>150 m', '>275 m', 'Straten', 'Straten gem. >=150 m'],
     analyses,
     renderPlaceOverviewRow,
     { className: 'table-scroll--place-overview' }

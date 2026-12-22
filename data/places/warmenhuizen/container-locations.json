@@ -2,9 +2,9 @@
   {
     "id": "WH01",
     "address": "Oostwal 37",
-    "lat": 52.731429,
-    "lon": 4.743208,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.731445,
+    "lon": 4.743183,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH01 (bijlage exb-2026-44716, p. 1)",
     "streams": [
       {
         "type": "semi-rest",
@@ -15,9 +15,9 @@
   {
     "id": "WH02",
     "address": "Dorpsstraat 13",
-    "lat": 52.727742,
-    "lon": 4.739284,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.727769,
+    "lon": 4.739237,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH02 (bijlage exb-2026-44716, p. 2)",
     "streams": [
       {
         "type": "rest",
@@ -42,9 +42,9 @@
   {
     "id": "WH04",
     "address": "Maasweid 1",
-    "lat": 52.726813,
-    "lon": 4.744852,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.726827,
+    "lon": 4.74481,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH04 (bijlage exb-2026-44716, p. 3)",
     "streams": [
       {
         "type": "rest",
@@ -83,9 +83,9 @@
   {
     "id": "WH07",
     "address": "Dorpsstraat 37",
-    "lat": 52.726592,
-    "lon": 4.739501,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.726609,
+    "lon": 4.739464,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH07 (bijlage exb-2026-44716, p. 4)",
     "streams": [
       {
         "type": "rest",
@@ -110,9 +110,9 @@
   {
     "id": "WH09",
     "address": "De Baan 7",
-    "lat": 52.725403,
-    "lon": 4.740552,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.725393,
+    "lon": 4.740556,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH09 (bijlage exb-2026-44716, p. 5)",
     "streams": [
       {
         "type": "rest",
@@ -123,9 +123,9 @@
   {
     "id": "WH10",
     "address": "De Baan 27",
-    "lat": 52.725356,
-    "lon": 4.74332,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.72534,
+    "lon": 4.743305,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH10 (bijlage exb-2026-44716, p. 6)",
     "streams": [
       {
         "type": "rest",
@@ -136,9 +136,9 @@
   {
     "id": "WH11",
     "address": "Wiekeland 2",
-    "lat": 52.723809,
-    "lon": 4.743822,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.723805,
+    "lon": 4.743768,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH11 (bijlage exb-2026-44716, p. 7)",
     "streams": [
       {
         "type": "rest",
@@ -149,9 +149,9 @@
   {
     "id": "WH12",
     "address": "De Negen Geerzen 29",
-    "lat": 52.722146,
-    "lon": 4.74644,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.722158,
+    "lon": 4.746501,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH12 (bijlage exb-2026-44716, p. 8)",
     "streams": [
       {
         "type": "rest",
@@ -162,9 +162,9 @@
   {
     "id": "WH13",
     "address": "Alingterp 2",
-    "lat": 52.723362,
-    "lon": 4.735266,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.723377,
+    "lon": 4.735327,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH13 (bijlage exb-2026-44716, p. 9)",
     "streams": [
       {
         "type": "rest",
@@ -189,9 +189,9 @@
   {
     "id": "WH15",
     "address": "Doorbraak 14",
-    "lat": 52.721977,
-    "lon": 4.740861,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.721951,
+    "lon": 4.740914,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH15 (bijlage exb-2026-44716, p. 10)",
     "streams": [
       {
         "type": "rest",
@@ -202,9 +202,9 @@
   {
     "id": "WH16",
     "address": "Vijfven 16",
-    "lat": 52.721787,
-    "lon": 4.727026,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.721824,
+    "lon": 4.727033,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH16 (bijlage exb-2026-44716, p. 11)",
     "streams": [
       {
         "type": "rest",
@@ -215,9 +215,9 @@
   {
     "id": "WH17",
     "address": "Stationsstraat 65",
-    "lat": 52.722227,
-    "lon": 4.729346,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.722232,
+    "lon": 4.729373,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH17 (bijlage exb-2026-44716, p. 12)",
     "streams": [
       {
         "type": "rest",
@@ -228,9 +228,9 @@
   {
     "id": "WH18",
     "address": "Schelphoek Noord 48",
-    "lat": 52.721767,
-    "lon": 4.731634,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.721795,
+    "lon": 4.731615,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH18 (bijlage exb-2026-44716, p. 13)",
     "streams": [
       {
         "type": "rest",
@@ -241,9 +241,9 @@
   {
     "id": "WH19",
     "address": "Zwartepad 32",
-    "lat": 52.720963,
-    "lon": 4.73382,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.720971,
+    "lon": 4.733811,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH19 (bijlage exb-2026-44716, p. 14)",
     "streams": [
       {
         "type": "rest",
@@ -254,9 +254,9 @@
   {
     "id": "WH20",
     "address": "Oudewal 24",
-    "lat": 52.719722,
-    "lon": 4.731197,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.719733,
+    "lon": 4.731182,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH20 (bijlage exb-2026-44716, p. 15)",
     "streams": [
       {
         "type": "rest",
@@ -267,9 +267,9 @@
   {
     "id": "WH21",
     "address": "Oudewal 57",
-    "lat": 52.71922,
-    "lon": 4.72627,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.71917,
+    "lon": 4.726245,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH21 (bijlage exb-2026-44716, p. 16)",
     "streams": [
       {
         "type": "rest",
@@ -279,10 +279,10 @@
   },
   {
     "id": "WH22",
-    "address": "Oudevaart 87",
-    "lat": 52.715871,
-    "lon": 4.728182,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "address": "Oudevaart 83",
+    "lat": 52.715741,
+    "lon": 4.728275,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH22-1 (bijlage exb-2026-44716, p. 17)",
     "streams": [
       {
         "type": "rest",
@@ -341,9 +341,9 @@
   {
     "id": "WH25",
     "address": "Molenaarweg 42",
-    "lat": 52.719605,
-    "lon": 4.738471,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.719587,
+    "lon": 4.738492,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH25 (bijlage exb-2026-44716, p. 18)",
     "streams": [
       {
         "type": "rest",
@@ -390,9 +390,9 @@
   {
     "id": "WH28",
     "address": "Zigt 1",
-    "lat": 52.718461,
-    "lon": 4.745592,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.718434,
+    "lon": 4.7456,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH28 (bijlage exb-2026-44716, p. 19)",
     "streams": [
       {
         "type": "rest",
@@ -403,9 +403,9 @@
   {
     "id": "WH29",
     "address": "Schoffel 1",
-    "lat": 52.716677,
-    "lon": 4.742937,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.716719,
+    "lon": 4.74291,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH29 (bijlage exb-2026-44716, p. 20)",
     "streams": [
       {
         "type": "rest",
@@ -416,9 +416,9 @@
   {
     "id": "WH30",
     "address": "Molenaarweg 1",
-    "lat": 52.71779,
-    "lon": 4.739241,
-    "accuracy": "handmatig bepaald (zeer hoog, onzekerheid -1 m)",
+    "lat": 52.717803,
+    "lon": 4.73924,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH30 (bijlage exb-2026-44716, p. 21)",
     "streams": [
       {
         "type": "rest",
@@ -455,9 +455,9 @@
   {
     "id": "WH33",
     "address": "Oudevaart 44",
-    "lat": 52.716584,
-    "lon": 4.734056,
-    "accuracy": "handmatig bepaald (hoog, onzekerheid +/- 3m)",
+    "lat": 52.716708,
+    "lon": 4.733774,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH33 (bijlage exb-2026-44716, p. 22)",
     "streams": [
       {
         "type": "rest",
@@ -468,12 +468,12 @@
   {
     "id": "WH34",
     "address": "Dorpsstraat 177",
-    "lat": 52.721387,
-    "lon": 4.737854,
-    "accuracy": "indicatief (de exacte plek kan afwijken)",
+    "lat": 52.721377,
+    "lon": 4.737878,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH34 (bijlage exb-2026-44716, p. 23)",
     "streams": [
       {
-        "type": "rest",
+        "type": "semi-rest",
         "status": "new"
       }
     ]
@@ -481,12 +481,12 @@
   {
     "id": "WH35",
     "address": "De Fuik 1A",
-    "lat": 52.731133,
-    "lon": 4.737747,
-    "accuracy": "indicatief (de exacte plek kan afwijken)",
+    "lat": 52.731123,
+    "lon": 4.737694,
+    "accuracy": "Geschat op basis van gemeentelijke tekening WH35 (bijlage exb-2026-44716, p. 24)",
     "streams": [
       {
-        "type": "rest",
+        "type": "semi-rest",
         "status": "new"
       }
     ]

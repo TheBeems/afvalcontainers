@@ -321,7 +321,7 @@ def load_coverage_rows(house_details_dir):
 def coverage_stats(rows):
     distances = sorted(row["distance"] for row in rows)
     address_count = len(distances)
-    over150 = sum(1 for distance in distances if distance >= 150)
+    over150 = sum(1 for distance in distances if distance > 150)
     over275 = sum(1 for distance in distances if distance > 275)
     container_counts = Counter(row["container"] for row in rows if row["container"])
     return {
