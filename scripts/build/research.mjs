@@ -4,6 +4,24 @@ import { join } from 'node:path';
 export async function checkResearch(dir) {
   const catalog = JSON.parse(await readFile(join(dir, 'locations.json'), 'utf8'));
   verifyPhase12(catalog);
+  for (const stage of ['11', '12']) {
+    for (const r of catalog[stage][0].audit) {
+      const [west, south, east, north] = r.bounds;
+      const inside = ([lat, lon]) => south < lat && lat < north && west < lon && lon < east;
+      if (r.vehicle?.length !== 4 || !r.vehicle.every(inside)) throw new Error('Check truck ' + r.label);
+      if (!r.page) continue;
+      const [[s, w], [n, e]] = r.planBounds;
+      if (r.container.length !== 4 || !r.container.every(inside) || !r.planBounds.every(inside) ||
+          !r.container.every(([lat, lon]) => s < lat && lat < n && w < lon && lon < e)) {
+        throw new Error('Check plan bounds ' + r.label);
+      }
+      const photo = await readFile(join(dir, 'aerial', 'final-' + r.label + '.jpg'));
+      const plan = await readFile(join(dir, 'aerial', 'plan-' + r.label + '.png'));
+      if (photo.readUInt16BE() !== 0xffd8 || plan.readUInt32BE() !== 0x89504e47) {
+        throw new Error('Missing aerial image or drawing ' + r.label);
+      }
+    }
+  }
   const keys = new Set(['label', 'fixed', 'lat', 'lon', 'name', 'building', 'high', 'flags', 'load', 'assigned', 'unique', 'alone', 'band', 'near25', 'streetCheck']);
   for (const stage of ['1', '2', '3', '3b', '3c', '4', '5', '6', '7', '8', '9', '10', '11', '12']) {
     if (!catalog[stage]?.length) throw new Error('Missing phase ' + stage);
@@ -120,13 +138,13 @@ export async function checkResearch(dir) {
 }
 
 function verifyPhase12(catalog) {
-  const [preferred, town] = catalog['12'];
-  const { streets, audit } = preferred;
+  const [variant, town] = catalog['12'];
+  const { streets, audit } = variant;
   const total = index => streets.reduce((sum, row) => sum + row[index], 0);
   if (catalog['12'].length !== 2 || town.kind !== 'reference' || town.sites !== 33 ||
-      JSON.stringify(preferred.points) !== JSON.stringify(catalog['11'][0].points) ||
-      total(1) + 4 !== preferred.miss || total(2) !== preferred.win || total(3) !== preferred.loss ||
-      total(4) !== town.far || total(5) !== preferred.far || audit.length !== 33) {
+      JSON.stringify(variant.points) !== JSON.stringify(catalog['11'][0].points) ||
+      total(1) + 4 !== variant.miss || total(2) !== variant.win || total(3) !== variant.loss ||
+      total(4) !== town.far || total(5) !== variant.far || audit.length !== 33) {
     throw new Error('Invalid phase 12 comparison or street totals');
   }
   for (const [i, r] of audit.filter(r => !r.fixed).entries()) {
@@ -136,7 +154,7 @@ function verifyPhase12(catalog) {
         hasPlot !== Boolean(r.test) || (hasPlot && (r.test.length !== 4 || r.truck.length !== 4 || r.testPath.length < 4)) ||
         !town.points.some(p => p.label === r.label && !p.fixed)) throw new Error('Invalid phase 12 audit ' + r.label);
   }
-  for (const plan of [preferred, town]) {
+  for (const plan of [variant, town]) {
     for (const p of plan.points.filter(p => !p.fixed)) {
       const impact = plan.impact[p.label];
       if (!plan.points.some(q => q.label === impact.near && q !== p) ||

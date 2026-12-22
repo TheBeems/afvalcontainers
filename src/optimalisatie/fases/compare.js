@@ -19,7 +19,7 @@ const stages = [
   ['9', 'Ruimte op gemeentegrond', 'Alle nieuwe vakken liggen volgens de kaarten volledig op gemeentegrond, buiten rijbaan en erf. Kies een punt om het vak en de toegang op de luchtfoto te zien.'],
   ['10', 'Spreiding en bereik', 'Vergelijk 30, 33, 36 en 39 locaties. Kies een punt om te zien wat er voor bewoners verandert als die plek vervalt.'],
   ['11', 'Gemeentelijke plekken getoetst', 'Vergelijk de gemeentelijst inclusief WH33–35 met alternatieven voor 28 tot 33 locaties. Kies een punt voor de luchtfoto en de ruimtetoets.'],
-  ['12', 'Definitieve locaties en onze voorkeur', 'Vergelijk 33 gemeentelijke locaties met de voorkeursvariant uit fase 11. Kies een punt voor de luchtfoto en de ruimtetoets.']
+  ['12', 'Definitieve gemeentelijke locaties', 'Vergelijk 33 gemeentelijke locaties met de variant met 31 locaties uit fase 11. Kies een punt voor de luchtfoto en de ruimtetoets.']
 ];
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('nl-NL');
@@ -59,12 +59,62 @@ const aerialUrl = label => '../../data/research/aerial/' + label + '.jpg';
 function clearPhoto() {
   photoLayers.clearLayers();
   el('field').hidden = true;
+  el('photo-tools').hidden = true;
   el('photo-error').hidden = true;
   el('alternate').checked = false;
+  el('test-layer').checked = false;
   el('map').classList.remove('aerial', 'ground-view');
 }
 
-function drawPhoto(p, r, alternative) {
+// Map the top view of a collection truck to the long and short edges of the 10 × 3 m bay.
+function drawTruck(bay) {
+  const [a, b, , d] = bay;
+  const along = map.distance(a, b) > map.distance(a, d) ? b : d;
+  const across = along === b ? d : b;
+  function point(x, y) {
+    return a.map((v, i) => v + (along[i] - v) * x / 10 + (across[i] - v) * y / 3);
+  }
+  function panel(x, y, length, width, fillColor, weight = 1) {
+    L.polygon([point(x, y), point(x + length, y), point(x + length, y + width), point(x, y + width)],
+      { interactive: false, color: '#192d35', weight, fillColor, fillOpacity: 1 }).addTo(photoLayers);
+  }
+  L.polygon(bay, { interactive: false, color: '#ffcd60', weight: 2, fill: false, dashArray: '4 3' }).addTo(photoLayers);
+  for (const x of [1.2, 6.6, 8]) panel(x, .11, .85, 2.78, '#192d35');
+  panel(.18, .27, 9.64, 2.46, '#f79023', 1.6);
+  panel(.38, .38, 1.92, 2.24, '#fff6db');
+  panel(.44, .48, .5, 2.04, '#264956');
+  panel(2.55, .28, .92, 2.44, '#314850');
+  panel(3.62, .43, 5.52, 2.14, '#ffb245');
+  panel(3.03, 1.21, 4.77, .58, '#fff6db');
+}
+
+function drawPhotoLayers(r, label) {
+  const test = r.test && r.meters > 0 && el('test-layer').checked;
+  el('photo-tools').hidden = !r.vehicle && !Array.isArray(r.truck);
+  el('plan-wrap').hidden = !r.planBounds;
+  el('test-wrap').hidden = !r.test || !r.meters;
+  if (r.planBounds && el('plan-layer').checked) {
+    const plan = L.imageOverlay('../../data/research/aerial/plan-' + label + '.png', r.planBounds, {
+      pane: 'tilePane', zIndex: 6, opacity: .75, alt: 'Nieuwe situatie ' + label,
+      attribution: 'Plattegrond © Gemeente Schagen / Prommenz'
+    });
+    plan.on('error', () => { if (photoLayers.hasLayer(plan)) el('photo-error').hidden = false; });
+    plan.addTo(photoLayers);
+  }
+  if (test || (r.test && !r.meters && el('outlines').checked)) {
+    L.polygon(r.testPath, { interactive: false, weight: 2, color: '#fc8cff', fillOpacity: .5 }).addTo(photoLayers);
+    L.polygon(r.test, { interactive: false, weight: 2, color: 'white', fillColor: '#103245', fillOpacity: .9 }).addTo(photoLayers);
+    if (test) L.polygon(r.truck, { interactive: false, color: '#fc8cff', dashArray: '5 4', fillOpacity: .18 }).addTo(photoLayers);
+  }
+  if (r.container) {
+    L.polygon(r.container, { interactive: false, color: 'white', weight: 2, fillColor: '#512da8', fillOpacity: .85 }).addTo(photoLayers);
+  }
+  const bay = r.vehicle || r.truck;
+  if (Array.isArray(bay) && el('vehicle-layer').checked) drawTruck(bay);
+  return test;
+}
+
+function drawPhoto(p, r, alternative, keepView = false) {
   photoLayers.clearLayers();
   el('photo-error').hidden = true;
   el('map').classList.add('aerial');
@@ -72,7 +122,7 @@ function drawPhoto(p, r, alternative) {
   const center = r.access;
   const [west, south, east, north] = r.bounds;
   const label = p.label === 'V27N' ? 'N27' : alternative ? p.label.replace('V', 'A') : p.label;
-  const photo = L.imageOverlay(aerialUrl(label), [[south, west], [north, east]], {
+  const photo = L.imageOverlay(aerialUrl(r.page ? 'final-' + label : label), [[south, west], [north, east]], {
     pane: 'tilePane', zIndex: 5, alt: 'Luchtfoto ' + label,
     attribution: 'Luchtfoto © Samenwerkingsverband Beeldmateriaal 2026 · CC BY'
   });
@@ -84,22 +134,22 @@ function drawPhoto(p, r, alternative) {
     for (const coords of r.paths) L.polygon(coords, { ...line, color: '#64f2ff', fillOpacity: .32 }).addTo(photoLayers);
     for (const coords of r.parcels) L.polyline(coords, { ...line, color: '#fff', dashArray: '6 5' }).addTo(photoLayers);
     for (const point of r.trees) L.circleMarker(point, { ...line, color: '#143727', fillColor: '#a5ff69', fillOpacity: 1, radius: 5 }).addTo(photoLayers);
-    if (r.test) {
-      L.polygon(r.testPath, { ...line, color: '#fc8cff', fillOpacity: .5 }).addTo(photoLayers);
-      L.polygon(r.test, { ...line, color: 'white', fillColor: '#103245', fillOpacity: .9 }).addTo(photoLayers);
-    }
-    if (r.truck) L.polygon(r.truck, { ...line, color: '#ffbd55', fillOpacity: .32 }).addTo(photoLayers);
   }
   if (r.space) {
     L.polygon(r.approach, { ...line, color: '#fc8cff', fillOpacity: .5 }).addTo(photoLayers);
     L.polygon(r.space, { ...line, weight: 2.5, color: '#fff', fillColor: '#103245', fillOpacity: .95 }).addTo(photoLayers);
   }
   L.circle(center, { ...line, radius: 5, color: '#fff300', fill: false }).addTo(photoLayers);
-  if (alternative || r.issues) L.circleMarker(center, { ...line, radius: 7, color: 'white', fillColor: '#512da8', fillOpacity: 1 }).addTo(photoLayers);
-  if (r.test) {
-    const area = L.latLng(center).toBounds(12);
-    for (const point of [...r.test, ...r.testPath, ...r.truck]) area.extend(point);
-    map.fitBounds(area, { padding: [35, 48], maxZoom: 20, animate: false });
+  if (alternative || (r.issues && !r.container)) {
+    L.circleMarker(center, { ...line, radius: 7, color: 'white', fillColor: '#512da8', fillOpacity: 1 }).addTo(photoLayers);
+  }
+  const test = drawPhotoLayers(r, label);
+  if (keepView) return;
+  if (r.vehicle) {
+    const area = L.latLng(center).toBounds(14);
+    for (const point of r.vehicle) area.extend(point);
+    if (test) for (const point of [...r.test, ...r.testPath, ...r.truck]) area.extend(point);
+    map.fitBounds(area, { paddingTopLeft: [30, 58], paddingBottomRight: [30, 100], maxZoom: 20.6, animate: false });
     return;
   }
   const photoCenter = L.latLngBounds([[south, west], [north, east]]).getCenter();
@@ -110,7 +160,7 @@ function drawPhoto(p, r, alternative) {
   map.setView(map.unproject(focus.add([clamp(offset.x, x), clamp(offset.y, y)]), 20), 20, { animate: false });
 }
 
-function showLocation(p) {
+function showLocation(p, keepView = false) {
   const original = reviewFor(p);
   if (!original) return;
   const alt = current === catalog['8'][0] && el('alternate').checked && original.alternative;
@@ -128,10 +178,10 @@ function showLocation(p) {
     el('prior').textContent = meters(r.movement) + ' van het rekenpunt in fase 11. Toen ' +
       (r.previousIssues.length ? 'gesignaleerd bij dit punt · ' + r.previousIssues.join(', ') : 'paste het vak in het model') + '.';
   }
-  if (r.issues) return showAudit(p, r);
+  if (r.issues) return showAudit(p, r, keepView);
   if (r.space) {
     el('advice').textContent = 'Gemeente Schagen · ' + r.parcel;
-    el('finding').textContent = p.assigned === 0 ? 'Deze plek heeft geen toewijzingen en kan vervallen. ' + r.note : r.note;
+    el('finding').textContent = p.assigned === 0 ? 'Deze plek heeft in dit model geen toewijzingen. ' + r.note : r.note;
     el('terrain').textContent = 'Vanaf de vakrand tot de rijbaan ' + meters(r.road) + ', tot de perceelgrens ' + meters(r.boundary) +
       ' en tot het gebouw ' + meters(r.building) + '. Dichtstbijzijnde boom vanaf het midden op ' + meters(r.tree) + '.';
     el('walking').textContent = 'Bedieningsruimte van 1,50 × 1,50 m. Vanaf het midden daarvan is het ' + meters(r.path) + ' tot het voetpad. Controleer de verharding en het hoogteverschil.';
@@ -144,7 +194,7 @@ function showLocation(p) {
         signed(-impact.loss) + '. Voor ' + impact.longer + ' adressen wordt de kortste route meer dan 50 m langer. ' +
         impact.far + ' extra adressen komen boven 275 m.';
     }
-    drawPhoto(p, r, false);
+    drawPhoto(p, r, false, keepView);
     return;
   }
   el('advice').textContent = alt ? meters(r.shift) + ' verplaatst · afzonderlijk getest' : statusNames[r.status];
@@ -162,7 +212,7 @@ function showLocation(p) {
     ' afstandsuitzonderingen, 37 bakken en ' + r.detour + ' adressen met meer dan 50 m extra lopen. De overige punten blijven staan.' :
     count + ' toegewezen adressen · ' + Math.max(1, Math.ceil(count / 100)) + (count <= 100 ? ' bak. ' : ' bakken. ') + 'Als deze plek vervalt, komen ' +
     p.alone + ' extra adressen boven 275 m lopen.';
-  drawPhoto(p, r, alt);
+  drawPhoto(p, r, alt, keepView);
 }
 
 function choosePoint(i) {
@@ -170,7 +220,7 @@ function choosePoint(i) {
   map.closePopup();
   el('spot').value = i;
   const p = current.points[i];
-  if (phase12() && isReference(current)) history.replaceState(null, '', '#12-1-' + p.label);
+  if (municipalPhase() && current.kind === 'reference') history.replaceState(null, '', '#' + auditStage() + '-1-' + p.label);
   if (reviewFor(p)) {
     showLocation(p);
     if (innerWidth <= 800) el('map').scrollIntoView({ block: 'center' });
@@ -185,11 +235,14 @@ function choosePoint(i) {
 const isReference = info => ['reference', 'hybrid'].includes(info.kind);
 const photoKey = el('photo-key').textContent;
 
-function showAudit(p, r) {
-  el('photo-key').textContent = 'Geel is de cirkel van 5 m rond het kaartpunt. ' +
-    (r.test ? 'Wit is het gevonden vak, roze de toegang en oranje het opstelvak. ' : '') +
+function showAudit(p, r, keepView) {
+  el('photo-key').textContent = (r.page
+    ? 'Paars toont de container op schaal. De plattegrond is uitgelijnd op het containersymbool van de gemeente. '
+    : 'Paars markeert het kaartpunt. ') +
+    'De oranje vuilniswagen is een schatting in een vak van 3 × 10 m. Geel markeert 5 m. ' +
+    (r.test && r.meters ? 'Bij Alternatief zie je het witte proefvak met de toegang en het opstelvak in roze. ' : '') +
     'Blauw is voetpad, groen is boom en wit gestreept is perceelgrens.';
-  el('advice').textContent = p.fixed ? 'Bestaand · blijft staan' : r.issues.length ? 'Bezwaar bij deze kaartpositie' : 'Ruimte gevonden in het model';
+  el('advice').textContent = p.fixed ? 'Bestaand · blijft staan' : r.issues.length ? 'Aandachtspunt in het model' : 'Ruimte gevonden in het model';
   el('finding').textContent = (r.issues.length ? 'Bij nieuwbouw vraagt dit punt aandacht vanwege ' + r.issues.join(', ') + '. ' : '') +
     (r.raw ? 'Het oorspronkelijke kaartpunt is ' + meters(r.shift) + ' verschoven. Daar signaleert het model ' + r.raw.join(' en ') + '. ' : '') +
     (r.owned ? 'Het midden ligt volgens de kaart op gemeentegrond · ' + r.parcel + '.' : 'Gemeentelijk eigendom van het midden is niet bevestigd.');
@@ -197,7 +250,10 @@ function showAudit(p, r) {
     r.meters ? 'Dichtstbijzijnde gevonden alternatief op ' + meters(r.meters) + '. ' +
       (r.nearRisk ? 'Controleer hier de ondergrond. ' : '') + (r.nearPark ? 'Hier is herinrichting van parkeren nodig.' : '') :
       'Vak, aansluiting en opstelruimte passen op de gebruikte modelpositie.';
-  el('traffic').textContent = 'Afstand van het midden tot de rijbaan ' + meters(r.road) + '. Controleer de ruimte voor veilig legen en oversteken op straat.';
+  const vehicleCenter = L.latLngBounds(r.vehicle).getCenter();
+  el('traffic').textContent = 'Van de container tot de rijbaan is het ' + meters(r.road) +
+    ' en tot het midden van de ingetekende wagen circa ' + meters(map.distance(r.access, vehicleCenter)) +
+    '. De opstelling is indicatief. Controleer ter plaatse de hijsruimte en verkeersveiligheid.';
   el('terrain').textContent = (r.rights ? 'Controleer een nutsrecht op het perceel. ' : '') +
     (r.utilities ? 'Er is een leidinglijn in de buurt. ' : '') + 'De kaart is geen inmeting.';
   el('service-info').textContent = p.assigned + ' toegewezen adressen in deze indeling.';
@@ -211,10 +267,10 @@ function showAudit(p, r) {
       (r.parkingNear ? ' Controleer de aangrenzende parkeerruimte.' : '');
     if (r.custom) el('walking').textContent += ' Dit is het oude proefvak met een afzonderlijk getoetst toegangspad.';
   }
-  drawPhoto(p, r, false);
+  drawPhoto(p, r, false, keepView);
 }
 
-function compareDefinitive(preferred, town, proposed) {
+function compareDefinitive(variant, town, proposed) {
   const table = el('metrics12');
   table.replaceChildren();
   for (const [label, key, format = fmt] of [
@@ -227,14 +283,14 @@ function compareDefinitive(preferred, town, proposed) {
     ['Paren binnen 150 m', 'near150']
   ]) {
     const row = table.insertRow();
-    for (const text of [label, format(town[key]), format(preferred[key])]) row.insertCell().textContent = text;
+    for (const text of [label, format(town[key]), format(variant[key])]) row.insertCell().textContent = text;
   }
   el('alerts12').textContent = 'Bij ' + proposed.filter(r => !r.owned).length + ' punten is gemeentegrond niet bevestigd. Bij ' +
     proposed.filter(r => r.utilities).length + ' ligt een openbare leidinglijn in de buurt en bij ' +
     proposed.filter(r => r.rights).length + ' vraagt een nutsrecht aandacht. Deze groepen kunnen overlappen.';
   const streets = el('streets12');
   streets.replaceChildren();
-  for (const [name, , won, lost, farTown, farOwn] of preferred.streets) {
+  for (const [name, , won, lost, farTown, farOwn] of variant.streets) {
     const row = streets.insertRow();
     for (const text of [name, won, lost, farTown, farOwn]) row.insertCell().textContent = text;
   }
@@ -252,8 +308,8 @@ function municipalSummary() {
     Math.abs(difference) + (Math.abs(difference) === 1 ? ' route' : ' routes') + (difference < 0 ? ' minder' : ' meer');
   if (current === ref) {
     el('special').textContent = phase12()
-      ? 'Definitieve locaties. Rood markeert een knelpunt in het model. Kies een punt om de tekening en de toets te bekijken.'
-      : 'Eigen reconstructie met WH33–35. Rood geeft een bezwaar bij de kaartpositie aan. Kies een punt voor de toets.';
+      ? 'Definitieve locaties. Rood markeert een aandachtspunt in het model. Kies een punt om de tekening en de toets te bekijken.'
+      : 'Eigen reconstructie met WH33–35. Rood markeert een aandachtspunt in het model. Kies een punt voor de toets.';
   } else {
     el('special').textContent = (phase12() ? 'Vergeleken met de gemeente · ' : 'Tegenover de referentie · ') +
       signed(change) + ' toewijzingen en ' + routes + ' boven 275 m. ' +
@@ -266,7 +322,7 @@ function municipalSummary() {
     current.lostStreets.map(([street, count]) => street + ' (' + count + ')').join(', ') + '.';
   el('spacing11').textContent = 'Kleinste tussenafstand ' + meters(current.minimum) + ' · ' + current.pairs + (current.pairs === 1 ? ' paar' : ' paren') + ' binnen 100 meter. ' +
     current.distance + ' adressen halen de afstandseisen niet bij dezelfde plek, ' + current.pass + ' vallen af door de pas en ' + current.capacity + ' door capaciteit. Vier adressen houden een grijze bak.';
-  el('ground-result').textContent = isReference(current) ? 'Bekijk de kaarttoets per WH-code. Ook punten met bezwaren tellen in deze vergelijking mee.' :
+  el('ground-result').textContent = isReference(current) ? 'Bekijk de kaarttoets per WH-code. Ook punten met aandachtspunten tellen in deze vergelijking mee.' :
     'Bij ' + current.utilities + ' nieuwe plekken raakt of nadert een openbare leidinglijn het vak. Bij ' + current.rights + ' is controle van een nutsrecht nodig. Die groepen kunnen overlappen.';
   const body = el('plans11');
   body.replaceChildren();
@@ -275,8 +331,8 @@ function municipalSummary() {
     const row = body.insertRow();
     const link = document.createElement('a');
     const index = plans.indexOf(plan);
-    link.href = '#' + stage + (index ? '-' + index : '');
-    link.textContent = phase12() ? (plan === ref ? '33 · gemeente' : '31 · voorkeur') : plan === ref ? '33 · referentie' : plan === plans[0] ? '31 · parkeren' : plan.label;
+    link.href = variantHash(stage, index);
+    link.textContent = phase12() ? (plan === ref ? '33 · gemeente' : '31 · parkeren') : plan === ref ? '33 · referentie' : plan === plans[0] ? '31 · parkeren' : plan.label;
     if (current === plan) {
       row.classList.add('active');
       link.setAttribute('aria-current', 'true');
@@ -287,12 +343,12 @@ function municipalSummary() {
   const proposed = audit.filter(r => !r.fixed);
   if (phase12()) {
     compareDefinitive(plans[0], ref, proposed);
-    el('exchange').textContent = 'Met onze voorkeur krijgen ' + plans[0].win + ' adressen een toewijzing die zij bij de gemeente missen. ' +
-      plans[0].loss + ' adressen verliezen hun toewijzing. Netto zijn dat ' + (plans[0].win - plans[0].loss) + ' extra toewijzingen met twee locaties minder.';
+    el('exchange').textContent = plans[0].loss + ' adressen krijgen alleen in de gemeentelijke indeling een toewijzing en ' +
+      plans[0].win + ' adressen alleen bij 31 locaties. Het verschil is ' + (plans[0].win - plans[0].loss) + ' toewijzingen.';
   }
   const open = proposed.filter(r => r.issues.length);
   const nearby = open.filter(r => r.meters <= 25);
-  el('audit-summary').textContent = 'Bij ' + (proposed.length - open.length) + ' voorstellen past het vak op de modelpositie. Bij ' + nearby.length +
+  el('audit-summary').textContent = 'Bij ' + (proposed.length - open.length) + ' locaties passen het vak, de toegang en de wagen volgens het model. Bij ' + nearby.length +
     ' andere is binnen 25 m een alternatief gevonden. Bij ' + (open.length - nearby.length) + ' ligt de dichtstbijzijnde gevonden plek verder weg.';
   el('audit11').replaceChildren();
   el('fixed11').replaceChildren();
@@ -453,7 +509,7 @@ function drawSites() {
     const kind = p.fixed ? 'fixed' : 'added';
     const review = reviewFor(p);
     const issue = municipalPhase() && !p.fixed && review?.issues?.length;
-    const title = siteName(p) + (issue ? ' · Bezwaar' : review?.parking === true ? ' · Parkeerruimte herinrichten' : review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
+    const title = siteName(p) + (issue ? ' · Aandachtspunt' : review?.parking === true ? ' · Parkeerruimte herinrichten' : review ? ' · ' + statusNames[review.status] : p.band == null ? '' : ' · ' + bands[p.band]);
     L.circle(pos(p), { radius: RESIDENTIAL_RADIUS_METERS, color: colors[kind], weight: 1.5, fillOpacity: .12, interactive: false }).addTo(layers.circles);
     const amount = balanced() ? p.assigned : p.load;
     const label = el('loads').checked ? String(amount) : p.label === 'V27N' || p.label === 'Noord' ? '27N' : p.fixed ? p.label : p.label.replace(/^WH/, '');
@@ -607,7 +663,10 @@ function showSummary(stage, variant) {
     ? 'Kortste looproute gemiddeld ' + meters(info.mean) + '. Voor 95% hoogstens ' + meters(info.p95) + '. ' +
       (info.total === catalog['5'][0].total ? 'Inclusief vier grijze bakken vallen ' + (info.miss + 4) + ' van ' + fmt(info.total + 4) + ' buiten de telling of de eisen.' : 'Alleen De Huisweid is uitgesloten.')
     : describeSpecial(info);
-  el('scenario').replaceChildren(...catalog[id].map((s, i) => new Option(s.label, i)));
+  const options = catalog[id].map((s, i) => new Option(s.label, i));
+  const first = defaultVariant(catalog[id]);
+  if (first) options.unshift(...options.splice(first, 1));
+  el('scenario').replaceChildren(...options);
   el('scenario').value = variant;
   el('scenario').disabled = catalog[id].length === 1;
   el('ghost-wrap').hidden = !previous;
@@ -624,12 +683,16 @@ function showSummary(stage, variant) {
   for (const row of el('rows').children) row.classList.toggle('active', row.dataset.id === id);
 }
 
+// Keep numbered links stable while opening the municipal plans first.
+const defaultVariant = plans => plans === catalog['11'] || plans === catalog['12'] ? 1 : 0;
+const variantHash = (id, index) => '#' + id + (index || defaultVariant(catalog[id]) ? '-' + index : '');
+
 function changeStage() {
   const [key, number, code] = location.hash.slice(1).split('-');
   let stage = stages.findIndex(([id]) => id === key);
   if (stage < 0) stage = stages.length - 1;
   const options = catalog[stages[stage][0]];
-  const variant = Number.isInteger(+number) && options[+number] ? +number : 0;
+  const variant = Number.isInteger(+number) && options[+number] ? +number : defaultVariant(options);
   const resetView = current && reviewing();
   const selected = ['11', '12'].includes(key) && code ? code : resetView && !['11','12'].includes(key) ? current.points[el('spot').value]?.label : null;
   current = options[variant];
@@ -664,7 +727,7 @@ async function start() {
     link.setAttribute('aria-label', 'Fase ' + id + ' · ' + title);
     link.href = '#' + id;
     el('steps').append(link);
-    const info = catalog[id][0];
+    const info = catalog[id][defaultVariant(catalog[id])];
     const row = el('rows').insertRow();
     row.dataset.id = id;
     row.insertCell().append(link.cloneNode(true));
@@ -672,10 +735,10 @@ async function start() {
   }
   el('scenario').onchange = () => {
     const id = el('steps').querySelector('[aria-current]').hash;
-    location.hash = id + (el('scenario').value === '0' ? '' : '-' + el('scenario').value);
+    location.hash = variantHash(id.slice(1), Number(el('scenario').value));
   };
-  for (const id of ['alternate', 'outlines']) {
-    el(id).onchange = () => showLocation(current.points[el('spot').value]);
+  for (const id of ['alternate', 'outlines', 'plan-layer', 'vehicle-layer', 'test-layer']) {
+    el(id).onchange = () => showLocation(current.points[el('spot').value], !['alternate', 'test-layer'].includes(id));
   }
   el('north-btn').onclick = () => choosePoint(current.points.findIndex(p => ['V27N', 'Noord'].includes(p.label)));
   el('spot').onchange = () => {

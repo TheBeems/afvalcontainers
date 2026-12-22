@@ -156,3 +156,27 @@ details { margin-top: 16px; }
 #municipal #metrics12 tr:nth-child(odd) { background: #eff6f5; }
 #municipal #streets12 td:first-child { max-width: 105px; }
 #municipal #comparison12 th { color: var(--green); }
+
+#photo-tools:not([hidden]) {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 450;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px #11293440;
+  padding: 0 5px;
+}
+#photo-tools label { margin: 0; padding: 10px 7px; font-size: 13px; gap: 5px; cursor: pointer; }
+#photo-tools input { margin: 0; accent-color: var(--green); }
+#photo-tools label[hidden] { display: none; }
+@media (max-width: 480px) {
+  #photo-tools label { font-size: 12px; padding: 11px 5px; gap: 3px; }
+}
+#municipal #comparison12 th { overflow-wrap: anywhere; }

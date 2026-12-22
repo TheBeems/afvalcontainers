@@ -9,6 +9,10 @@ for (const width of [1280, 390]) {
     await page.goto('/optimalisatie/fases/');
     await expect(page.locator('#heading')).toContainText('Fase 12');
     await expect(page.locator('#steps a[href="#12"]')).toBeVisible();
+    await expect(page.locator('#scenario')).toHaveValue('1');
+    await expect(page.locator('#coverage')).toContainText('2.158 van 2.574');
+    await expect(page.locator('body')).not.toContainText(/voorkeur/i);
+    await page.locator('#reference12 a[href="#12-0"]').click();
     await expect(page.locator('#coverage')).toContainText('2.261 van 2.574');
     await expect(page.locator('#exchange')).toContainText('254 adressen');
     await expect(page.locator('#exchange')).toContainText('151 adressen');
@@ -23,12 +27,20 @@ for (const width of [1280, 390]) {
     await expect(page.locator('.pin.review0')).toHaveCount(22);
     await expect(page.locator('#drawing')).toHaveAttribute('href', /pdf#page=17$/);
     await expect(page.locator('#walking')).toContainText('15,0 m');
+    await expect(page.locator('#vehicle-layer')).toBeChecked();
+    await page.uncheck('#vehicle-layer');
+    await page.check('#plan-layer');
+    await expect(page.locator('img[alt="Nieuwe situatie WH22"]')).toBeVisible();
+    await page.check('#vehicle-layer');
+    await page.check('#test-layer');
+    await page.uncheck('#plan-layer');
+    await expect(page.locator('.leaflet-image-layer')).toHaveCount(1);
     await expect(page.locator('#finding')).toContainText('toegang');
     await page.click('#reset');
     await page.locator('#audit11 a[href="#12-1-WH33"]').click();
     await expect(page.locator('#drawing')).toHaveAttribute('href', /pdf#page=22$/);
     await expect(page.locator('#terrain')).toContainText('28,0 m tot een voetpad');
-    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /WH33\.jpg/);
+    await expect(page.locator('.leaflet-image-layer')).toHaveAttribute('src', /final-WH33\.jpg/);
     await page.click('#reset');
     await page.locator('#comparison12 details').first().locator('summary').click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -38,6 +50,9 @@ for (const width of [1280, 390]) {
     await expect(page.locator('#plans11 tr')).toHaveCount(12);
     await expect(page.locator('#audit11 tr')).toHaveCount(24);
     await expect(page.locator('#fixed11 tr')).toHaveCount(9);
+    await expect(page.locator('#scenario')).toHaveValue('1');
+    await expect(page.locator('#coverage')).toContainText('2.158 van 2.574');
+    await page.selectOption('#scenario', '0');
     await expect(page.locator('#exchange')).toContainText('253 adressen');
     await expect(page.locator('.pin.parking')).toHaveCount(5);
     for (const [index, count, served] of [[0,31,'2.261'],[1,33,'2.158'],[2,33,'2.255'],[3,28,'2.188'],
