@@ -3,7 +3,7 @@ import {generate,available} from './ai-client.js';
 import { sites, byId, official, source, reference, term, formUrl, today } from './decision.js';
 import { escapeHtml as esc } from '../shared/html.js';
 import { questions } from './content.js';
-import { network } from './routes.js';
+import { network, nearestSites } from './routes.js';
 import { draw, altInfo } from './plan.js';
 import { place, description, empty, entry, readDraft } from './model.js';
 
@@ -71,13 +71,11 @@ function photos() {
   ${s.photos.map((p, i) => `<aside><img width="320" src="${p.src}" alt="Foto ${i + 1}">${field('photo' + i + '.caption', 'Wat zie je hier en bij welke locatie?', p.caption)}${field('photo' + i + '.date', 'Datum foto indien bekend', p.date, 'date')}${button('delete:' + i, 'Foto verwijderen')}</aside>`).join('')}`;
 }
 function card(c) {
-  const route = home()?.routes.find((r) => r.id === c.id);
   return `<article class="site">
     <div class="aerial"><img src="/bezwaar/${c.id}.jpg" alt="Luchtfoto met de geschatte plek van ${official(c.id)} in het midden"></div>
     <div class="site-info">
       <div class="site-top"><strong>${official(c.id)}</strong>${button('drop:' + c.id, 'Verwijderen')}</div>
       <h2>Bij ${esc(c.address)}</h2>
-      ${Number.isFinite(route?.walkingDistance) ? '<p>Ongeveer ' + Math.round(route.walkingDistance) + ' m lopen vanaf ' + esc(s.address) + '</p>' : ''}
       <p class="caption">Het rode vierkant geeft de plek bij benadering aan.</p>
       <details><summary>Bekijk de situatietekening</summary><img src="/bezwaar/${c.id}.png" alt="Nieuwe situatie volgens de gemeente voor ${official(c.id)}"><a href="/bezwaar/tekeningen.pdf" target="_blank" rel="noopener">Alle tekeningen ↗</a></details>
     </div>
@@ -85,39 +83,36 @@ function card(c) {
 }
 function locations() {
   const chosen = s.ids.length > 0;
-  const available = sites.filter((c) => !s.ids.includes(c.id));
   const address = `<label>Woonadres (optioneel)<input data-key="address" list="addresses" autocomplete="off" placeholder="Straat en huisnummer" value="${esc(s.address)}"></label>
-  <datalist id="addresses">${addresses.map((a) => '<option value="' + esc(a.address) + '"></option>').join('')}</datalist>
-  <div id="nearby">${nearby()}</div>`;
+  <datalist id="addresses">${addresses.map((a) => '<option value="' + esc(a.address) + '"></option>').join('')}</datalist>`;
+  return `<h1>${chosen ? (s.ids.length === 1 ? 'Bezwaar tegen ' + official(s.ids[0]) : 'Je gekozen locaties') : 'Waar wil je bezwaar tegen maken?'}</h1>
+    ${chosen ? selected().map(card).join('') + '<small>Luchtfoto © Samenwerkingsverband Beeldmateriaal 2026 · CC BY</small>' : ''}
+    ${home() ? '<details><summary>Woonadres wijzigen</summary>' + address + '</details>' : address}
+    <div id="nearby">${nearby()}</div>`;
+}
+const suggestions = new WeakMap();
+function nearby() {
+  const a = home();
+  if (a && !suggestions.has(a)) suggestions.set(a, nearestSites(a, sites, net));
+  const routes = suggestions.get(a) || [];
+  const available = sites.filter((c) => !s.ids.includes(c.id) && !routes.some(r => r.id === c.id));
   const picker = `<label>Locatie<select id="picker"><option value="">Kies een straat of code</option>${available
     .sort((a, b) => a.address.localeCompare(b.address, 'nl', { numeric: true }))
     .map((c) => `<option value="${c.id}">${esc(c.address)} · ${official(c.id)}</option>`)
     .join('')}</select></label>`;
-  return `<h1>${chosen ? (s.ids.length === 1 ? 'Bezwaar tegen ' + official(s.ids[0]) : 'Je gekozen locaties') : 'Waar wil je bezwaar tegen maken?'}</h1>
-    ${
-      chosen
-        ? selected().map(card).join('') +
-          `<small>Luchtfoto © Samenwerkingsverband Beeldmateriaal 2026 · CC BY</small>
-    ${available.length ? '<details><summary>Extra locatie toevoegen</summary>' + picker + '</details>' : ''}
-    <details><summary>${home() ? 'Woonadres of route wijzigen' : 'Loopafstand bekijken'}</summary>${address}</details>`
-        : picker + address
-    }`;
-}
-function nearby() {
-  const a = home();
-  if (!a) return '';
-  return (
-    '<p>Vanaf ' +
-    esc(a.address) +
-    '</p>' +
-    a.routes
-      .map(
-        (r) =>
-          `<div class="near">${official(r.id)} · ${r.walkingDistance == null ? 'geen afstand' : Math.round(r.walkingDistance) + ' m lopen'} ${byId.has(r.id) ? (s.ids.includes(r.id) ? button('drop:' + r.id, 'Verwijder ' + official(r.id)) : button('pick:' + r.id, 'Kies ' + official(r.id))) : 'bestaand'}</div>`,
-      )
-      .join('') +
-    '<small>Controleer de route en je pasrechten bij HVC.</small>'
-  );
+  const more = !available.length ? '' : !a && !s.ids.length ? picker :
+    '<details><summary>Een andere locatie kiezen</summary>' + picker + '</details>';
+  if (!a) return more;
+  return `<h2>Nieuwe locaties bij jou in de buurt</h2>
+    <p>Vanaf ${esc(a.address)}</p>
+    ${routes.map(({id, walkingDistance, estimated}) => {
+      const chosen = s.ids.includes(id);
+      const code = official(id);
+      return `<button type="button" class="near" data-do="${chosen ? 'drop' : 'pick'}:${id}" aria-pressed="${chosen}">
+        <span><strong>${code}</strong> · ${esc(byId.get(id).address)}
+        <small>${Math.round(walkingDistance)} m lopen${estimated ? ' (schatting)' : ''}</small></span>
+        <span>${chosen ? '✓ Gekozen' : 'Kies'}</span></button>`;
+    }).join('')}${more}`;
 }
 function grounds() {
   return `<h1>Vertel wat er speelt</h1>
@@ -133,7 +128,7 @@ function grounds() {
       )
       .join('')}
     ${home() ? check('showHome', 'Neem mijn adres en route op in het PDF-dossier', s.showHome) : ''}
-    <p class="privacy">Bij gebruik van AI delen we je tekst en locatiecodes via de beveiligde schrijfhulp met OpenAI. Laat namen, adressen en medische gegevens weg. <a href="#privacy">Meer over privacy</a></p>`;
+    <p class="privacy">OpenAI ontvangt alleen je toelichting en de gekozen containercodes. Je geselecteerde woonadres sturen we niet mee. Typ je zelf een adres in je toelichting, dan gaat het wél mee. Laat namen, adressen en medische gegevens weg. <a href="#privacy">Meer over privacy</a></p>`;
 }
 function review() {
   return `<h1>Lees je bezwaar na</h1>
@@ -318,7 +313,7 @@ view.onchange = async (e) => {
   }
 };
 view.onclick = async (e) => {
-  const op = e.target.dataset.do;
+  const op = e.target.closest('[data-do]')?.dataset.do;
   if (!op || busy || deadline()) return;
   const [name, id] = op.split(':');
   if (name === 'copy') {

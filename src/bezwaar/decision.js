@@ -63,7 +63,7 @@ export function houseLink(house, ranking) {
   if (house.nearestContainerId ? !house.nearestContainerId.startsWith('WH') : house.city !== 'Warmenhuizen')
     return '';
   const id = house.nearestContainerId;
-  return `<p>${ranking[0]?.walkingDistance > 275 ? 'Boven het gemeentelijke streven van 275 m. Controleer de afstand vanaf de perceelgrens. ' : ''}Lokale routeschets kan afwijken. Controleer route en pasrechten.</p><a class="action" data-action data-house="${escapeHtml(house.id)}" href="/bezwaar/${byId.has(id) ? id.toLowerCase() + '/' : ''}">${action()}</a>`;
+  return `<p>${ranking[0]?.walkingDistance > 275 ? 'Boven het gemeentelijke streven van 275 m. Controleer de afstand vanaf de perceelgrens. ' : ''}Lokale routeschets kan afwijken.</p><a class="action" data-action data-house="${escapeHtml(house.id)}" href="/bezwaar/${byId.has(id) ? id.toLowerCase() + '/' : ''}">${action()}</a>`;
 }
 export function locationLink(c) {
   if (!byId.has(c.id)) return '';

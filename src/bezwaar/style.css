@@ -285,6 +285,28 @@ nav {
   justify-content: space-between;
   gap: 8px;
 }
+button.near {
+  width: 100%;
+  text-align: left;
+  border-color: #bbd1cd;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.near[aria-pressed="true"] {
+  background: #e8f6f1;
+  border-color: #007568;
+}
+.near small {
+  display: block;
+  font-weight: 400;
+  color: #405958;
+}
+.near span:last-child {
+  white-space: nowrap;
+  color: #00665c;
+}
+#nearby h2 { margin-bottom: 4px; }
+#nearby p { margin: 0 0 8px; }
 .site-top strong {
   padding: 4px 10px;
   border-radius: 6px;

@@ -62,9 +62,9 @@ test('mobile multi-site, photo, resume, alternative, PDF and letter', async ({ p
   const op = (name) => page.locator('[data-do="' + name + '"]').click();
   const key = (k) => page.locator('[data-key="' + k + '"]');
   const go = () => op('next');
-  await page.getByText('Loopafstand bekijken').click();
   await key('address').fill('Goudsboer 11');
-  await page.getByText('Extra locatie toevoegen').click();
+  await expect(page.locator('.near')).toHaveCount(3);
+  await page.getByText('Een andere locatie kiezen').click();
   await page.selectOption('#picker', 'WH22');
   await go();
   await go();
@@ -172,7 +172,15 @@ test('WH34 photo, deselect, privacy and assisted review', async ({page})=>{
   await page.locator('[data-do="drop:WH34"]').click();
   await expect(page.locator('#picker')).toBeVisible();
   await page.selectOption('#picker','WH34');
+  await page.locator('[data-key=address]').fill('Dorpsstraat 205');
+  await expect(page.locator('.near strong')).toHaveText(['WH34','WH25','WH15']);
+  await expect(page.locator('.near').first()).toHaveAttribute('aria-pressed','true');
+  await page.locator('.near strong').nth(1).click();
+  await expect(page.locator('.site')).toHaveCount(2);
+  await page.locator('.near').nth(1).click();
+  await expect(page.locator('.site')).toHaveCount(1);
   await page.locator('[data-do=next]').click();
+  await expect(page.locator('.privacy')).toContainText('Je geselecteerde woonadres sturen we niet mee');
   await page.locator('textarea').fill('De stoep is erg smal.');
   expect(calls).toHaveLength(0);
   await page.locator('[data-do=ai]').click();
