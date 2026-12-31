@@ -1130,6 +1130,10 @@ export async function generateHouseCoverage(argv = process.argv.slice(2)) {
 
   const houseJobs = buildHouseJobs(houses, containers, options);
   const analyses = await buildDistanceAnalyses(houseJobs, options);
+  const failed = analyses.filter(analysis => analysis.analysisError);
+  if (failed.length) {
+    throw new Error(`Geen nieuwe dataset opgeslagen. Berekening mislukt voor ${failed.length} adressen. ${failed[0].analysisError}`);
+  }
   const routeTasks = [];
   const routeStats = {
     total: 0,

@@ -26,7 +26,7 @@ Bij een pull request stopt de workflow na de controle. Bij een push naar `main` 
 
 Kies op `main` het dorp `warmenhuizen`, laat routegeometrie uit en vink **Alleen loopafstanden voor de bezwaarhulp** aan om stap 1 en 2 over te slaan. Dit gebruikt de huidige adrespunten en vraagt alleen OSRM om afstanden. Bij een ontbrekende afstand of gewijzigde bronpunten blokkeert de build. De gewone Pages-build gebruikt de opgeslagen tabel zonder externe routeaanvragen.
 
-Omdat deze workflow externe publieke diensten gebruikt en rechtstreeks naar `main` schrijft, moet de gekozen plaats en gegenereerde diff na afloop bewust worden gecontroleerd.
+Op een andere tak dan `main` levert dezelfde optie alleen een gecontroleerd bestand `objection-routes` op, dat twee dagen beschikbaar blijft. Er wordt dan niets gepubliceerd. Controleer bij een run op `main` de gekozen plaats en de gewijzigde bestanden.
 
 ## Lokaal volledig genereren
 

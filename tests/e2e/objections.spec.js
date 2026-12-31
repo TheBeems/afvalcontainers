@@ -159,6 +159,17 @@ test('last day, closed state, FAQ and archive redirect', async ({ page }) => {
   await page.goto('/bezwaar/veelgestelde-vragen/');
   expect(await page.locator('details').count()).toBeGreaterThan(9);
 });
+test('three calculated choices even when the map has only existing containers', async ({ page }) => {
+  const addresses = JSON.parse(await readFile('dist/bezwaar/addresses.json'));
+  await page.goto('/bezwaar/');
+  for (const address of ['Heerlijkheid 10', "'t Lange Weidje 1"]) {
+    const { routes } = addresses.find(a => a.address === address);
+    await page.locator('[data-key=address]').fill(address);
+    await expect(page.locator('.near strong')).toHaveText(routes.map(r => official(r.id)));
+    await expect(page.locator('.near small')).toHaveText(routes.map(r => Math.round(r.walkingDistance) + ' m lopen'));
+    await expect(page.locator('#picker option:not([value=""])')).toHaveCount(21);
+  }
+});
 test('WH34 photo, deselect, privacy and assisted review', async ({page})=>{
   const calls=[];
   await page.route('**/api/bezwaar',route=>{
