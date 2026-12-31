@@ -1,0 +1,175 @@
+#decision {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 15px clamp(16px, 3vw, 52px);
+  background: #103e42;
+  color: white;
+}
+#decision div {
+  flex: 1;
+}
+#decision small {
+  font-weight: 700;
+  color: #a6e4d4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#decision h1 {
+  font-size: clamp(18px, 1.7vw, 28px);
+  line-height: 1.2;
+  margin: 4px 0;
+}
+#decision span {
+  font-size: 15px;
+  color: #fff2ce;
+}
+#decision[data-stage='soon'] {
+  background: #86410d;
+}
+#decision[data-stage='urgent'] {
+  background: #872538;
+}
+#find-me,
+.action {
+  border: 1px solid #92bcb8;
+  border-radius: 9px;
+  display: inline-block;
+  text-decoration: none;
+  padding: 11px 15px;
+  background: transparent;
+  color: white;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+a.action {
+  background: #ffcc72;
+  color: #1b3437;
+  border-color: #ffcc72;
+}
+a.action:hover {
+  background: #ffe2ac;
+}
+body.other-place #decision,
+.other-place .wh-info {
+  display: none;
+}
+body .app-shell {
+  top: var(--bar, 115px);
+  height: calc(100svh - var(--bar, 115px));
+}
+body .map-shell {
+  height: 100%;
+}
+body:not(.mobile-sidebar-open, .mobile-search-active) .mobile-sidebar-toggle {
+  top: calc(var(--bar, 115px) + 10px);
+}
+.wh-info a {
+  color: #00645e;
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  #decision {
+    gap: 6px 10px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+  #decision div {
+    flex-basis: 100%;
+  }
+  #decision small {
+    display: none;
+  }
+  #decision h1 {
+    font-size: 17px;
+    margin: 0 0 3px;
+  }
+  #decision span {
+    font-size: 13px;
+    display: block;
+  }
+  #decision a,
+  #find-me {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+}
+@media (max-height: 500px) {
+  #decision h1,
+  #decision small,
+  #find-me {
+    display: none;
+  }
+  #decision div {
+    flex: 1;
+  }
+  #decision {
+    padding: 4px 10px;
+  }
+}
+
+.map-info-stack.leaflet-control {
+  pointer-events: none;
+}
+.map-info-stack.leaflet-control > details {
+  pointer-events: auto;
+}
+@media (max-width: 960px) {
+  .container-map-info[open] {
+    max-height: clamp(145px, 23svh, 240px);
+    overflow-y: auto;
+  }
+  .container-map-info .map-collapsible-body {
+    max-height: none;
+    overflow: visible;
+  }
+  .container-map-info p {
+    margin: 4px 0;
+  }
+  .container-map-info .action {
+    padding: 7px 10px;
+    margin: 4px 0;
+  }
+  .house-map-info[open] {
+    max-height: calc(100svh - var(--bar) - 120px);
+    overflow-y: auto;
+  }
+}
+body #decision :is(.action, #find-me),
+body
+  .app-shell
+  :is(
+    a.action,
+    .coverage-view-button,
+    .sidebar-methodology-button,
+    .coverage-show-map,
+    .sidebar-section-nav a,
+    .place-select,
+    .alternative-containers-section summary
+  ) {
+  font:
+    600 15px/1.35 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+}
+body .app-shell a.action,
+body .app-shell a.action:visited,
+body #decision a.action {
+  color: #102c2f;
+  text-align: center;
+}
+body .app-shell .coverage-view-button {
+  background: #00665c;
+  color: #fff;
+  border-color: #00665c;
+}
+body .app-shell .sidebar-section-nav {
+  flex-wrap: wrap;
+}
+@media (max-width: 500px) {
+  body #decision :is(.action, #find-me) {
+    padding: 7px;
+    font-size: 14px;
+  }
+}

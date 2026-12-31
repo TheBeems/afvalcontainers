@@ -124,10 +124,10 @@ test('loads the app shell and precomputed coverage data', async ({ page }) => {
 
   await page.goto('/#kaart');
 
-  await expect(page).toHaveTitle(/Werkelijke loopafstand naar restafvalcontainers/);
+  await expect(page).toHaveTitle(/Definitieve containerlocaties/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE_URL}warmenhuizen/`);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `${SITE_URL}social/afvalcontainers-schagen-preview.png`);
-  await expect(page.getByRole('heading', { name: /Werkelijke loopafstand naar restafvalcontainers/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /24 nieuwe containerlocaties/ })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Zoek je adres' })).toBeVisible();
 
   const placeSelect = page.getByLabel('Selecteer dorp');
@@ -170,71 +170,6 @@ test('keeps footer links rooted when switching places from the site root', async
   await expect(page.locator('.sidebar-footer-nav').getByRole('link', { name: 'Terugkoppeling', exact: true })).toHaveCount(0);
 });
 
-test('shows the visual introduction and focuses search from the CTA', async ({ page }) => {
-  await page.goto('/');
-
-  const story = page.locator('#visuele-uitleg');
-  const mapShell = page.locator('.map-shell');
-
-  await expect(page.locator('#visuele-uitleg')).toBeVisible();
-  await expect(page.locator('#story-title')).toHaveText('Werkelijke loopafstand naar restafvalcontainers in dorpskernen gemeente Schagen');
-  await expect(page.getByRole('heading', { name: 'Afstand bepaalt de ervaring' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /^Ongeveer \d+% loopt meer dan 150 meter$/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Ga naar stap 2: Van bak aan huis naar zelf wegbrengen' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
-
-  await expect(page).toHaveURL(/#kaart$/);
-  await expect(story).toBeHidden();
-  await expect(page.getByRole('combobox', { name: 'Zoek je adres' })).toBeFocused();
-  await expect.poll(async () => Math.round((await mapShell.boundingBox()).y)).toBe(0);
-
-  await page.getByRole('link', { name: 'Bekijk de visuele uitleg opnieuw' }).click();
-  await expect(page).toHaveURL(/#visuele-uitleg$/);
-  await expect(story).toBeVisible();
-  await expect(page.locator('#story-title')).toHaveText('Werkelijke loopafstand naar restafvalcontainers in dorpskernen gemeente Schagen');
-
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
-  await expect(story).toBeHidden();
-  await expect(page.getByRole('combobox', { name: 'Zoek je adres' })).toBeFocused();
-});
-
-test('opens the selected village map from the first story step', async ({ page }) => {
-  await page.goto('/');
-
-  const placeSelect = page.getByRole('combobox', { name: 'Direct naar kaart' });
-  await expect(placeSelect).toBeVisible();
-  await expect(placeSelect.locator('option')).toHaveText(['Kies een dorp', 'Warmenhuizen', 'Tuitjenhorn', 'Waarland']);
-
-  await placeSelect.selectOption('waarland');
-
-  await expect(page).toHaveURL(/\/waarland\/#kaart$/);
-  await expect(page.locator('#visuele-uitleg')).toBeHidden();
-  await expect(page.locator('#app-title')).toContainText('Waarland');
-});
-
-test('starts map data immediately while deferring later story media', async ({ page }) => {
-  const requestedUrls = [];
-  page.on('request', (request) => {
-    requestedUrls.push(request.url());
-  });
-
-  await page.goto('/warmenhuizen/');
-  await expect(page.locator('#visuele-uitleg')).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Direct naar kaart' })).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(250);
-
-  expect(requestedUrls.some((url) => url.includes('/house-map.json'))).toBe(true);
-  expect(requestedUrls.some((url) => url.startsWith('https://tile.openstreetmap.org/'))).toBe(true);
-  expect(requestedUrls.some((url) => /brengsysteem/.test(url))).toBe(true);
-  expect(requestedUrls.some((url) => /werkelijke-looproute|loopafstand-ervaring|praktische-gevolgen/.test(url))).toBe(false);
-
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
-  await expect(page.locator('#visuele-uitleg')).toBeHidden();
-  await expect(page.locator('#coverage-summary')).toBeVisible();
-});
-
 test('focuses search while initial map data finishes and selects an address', async ({ page }) => {
   let releaseHouseMap;
   const houseMapDelay = new Promise((resolve) => {
@@ -249,10 +184,10 @@ test('focuses search while initial map data finishes and selects an address', as
   });
 
   await page.goto('/warmenhuizen/');
-  await expect(page.locator('#visuele-uitleg')).toBeVisible();
+  await expect(page.locator('#decision')).toBeVisible();
   await expect.poll(() => houseMapRequested).toBe(true);
 
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
+  await page.locator('#find-me').click();
 
   const search = page.getByRole('combobox', { name: 'Zoek je adres' });
   await expect(search).toBeFocused();
@@ -271,7 +206,7 @@ test('focuses search while initial map data finishes and selects an address', as
 test.describe('mobile selected address panel', () => {
   test.use(IPHONE_15_SHORT_PORTRAIT);
 
-  test('keeps the survey button visible in a short portrait viewport', async ({ page }) => {
+  test('keeps the objection link visible in a short portrait viewport', async ({ page }) => {
     await page.goto('/#kaart');
 
     const search = page.getByRole('combobox', { name: 'Zoek je adres' });
@@ -279,11 +214,11 @@ test.describe('mobile selected address panel', () => {
     await search.fill('Appelvinkstraat 12');
     await page.getByRole('option', { name: /Appelvinkstraat 12/ }).click();
 
-    const surveyButton = page.getByRole('button', { name: 'Vul de enquête in' });
-    await expect(surveyButton).toBeVisible();
+    const objectionLink = page.locator('[data-house]');
+    await expect(objectionLink).toBeVisible();
 
-    const getSurveyButtonMetrics = () => page.evaluate(() => {
-      const buttonRect = document.querySelector('.survey-button').getBoundingClientRect();
+    const getObjectionLinkMetrics = () => page.evaluate(() => {
+      const buttonRect = document.querySelector('[data-house]').getBoundingClientRect();
       const panel = document.querySelector('.house-map-info');
       const panelStyle = getComputedStyle(panel);
 
@@ -297,21 +232,21 @@ test.describe('mobile selected address panel', () => {
     });
 
     await expect.poll(async () => {
-      const { buttonBottom, viewportHeight } = await getSurveyButtonMetrics();
+      const { buttonBottom, viewportHeight } = await getObjectionLinkMetrics();
       return buttonBottom <= viewportHeight;
     }).toBe(true);
 
-    const collapsedMetrics = await getSurveyButtonMetrics();
+    const collapsedMetrics = await getObjectionLinkMetrics();
     expect(collapsedMetrics.panelOverflowY).toBe('auto');
 
     await page.locator('.alternative-containers-section > summary').click();
 
     await expect.poll(async () => {
-      const { buttonBottom, viewportHeight } = await getSurveyButtonMetrics();
+      const { buttonBottom, viewportHeight } = await getObjectionLinkMetrics();
       return buttonBottom <= viewportHeight;
     }).toBe(true);
 
-    const expandedMetrics = await getSurveyButtonMetrics();
+    const expandedMetrics = await getObjectionLinkMetrics();
     expect(expandedMetrics.panelScrollHeight).toBeGreaterThan(expandedMetrics.panelClientHeight);
   });
 });
@@ -321,7 +256,7 @@ test('serves the root as the Warmenhuizen app without a client-side redirect', a
   expect(response.status()).toBe(200);
   const html = await response.text();
 
-  expect(html).toContain('id="visuele-uitleg"');
+  expect(html).toContain('id="decision"');
   expect(html).toContain(`href="${SITE_URL}warmenhuizen/"`);
   expect(html).not.toContain('http-equiv="refresh"');
   expect(html).not.toContain('window.location.replace');
@@ -465,44 +400,6 @@ test('ignores stale container-editor loads after switching villages quickly', as
   expect(payload.every((container) => container.id.startsWith('TH'))).toBe(true);
 });
 
-test('keeps the mobile menu out of the visual introduction', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-
-  const toggle = page.locator('#mobile-sidebar-toggle');
-  await expect(toggle).toBeHidden();
-
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
-  await expect(toggle).toBeVisible();
-});
-
-test('shows the mobile map behind search when jumping from the story', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
-
-  const body = page.locator('body');
-  const search = page.getByRole('combobox', { name: 'Zoek je adres' });
-  const mapShell = page.locator('.map-shell');
-  const expectMapAtTop = async () => {
-    await expect.poll(async () => Math.round((await mapShell.boundingBox()).y)).toBe(0);
-  };
-
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
-  await expect(page.locator('#mobile-sidebar-toggle')).toBeVisible();
-  await expect(search).toBeFocused();
-  await expect(page.locator('#visuele-uitleg')).toBeHidden();
-  await expect(body).toHaveClass(/mobile-search-active/);
-  await expectMapAtTop();
-
-  await page.goto('/');
-  await page.locator('#story-gevolgen').scrollIntoViewIfNeeded();
-  await page.getByRole('link', { name: 'Ga naar de kaart en zoek je adres' }).click();
-  await expect(search).toBeFocused();
-  await expect(page.locator('#visuele-uitleg')).toBeHidden();
-  await expect(body).toHaveClass(/mobile-search-active/);
-  await expectMapAtTop();
-});
-
 test('keeps the mobile search visible in visual viewport focus mode', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -540,7 +437,7 @@ test('keeps the mobile search visible in visual viewport focus mode', async ({ p
     expect(bounds.rect.bottom).toBeLessThanOrEqual(bounds.viewport.bottom + 1);
   };
 
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
+  await page.locator('#find-me').click();
   await expect(search).toBeFocused();
   await expect(body).toHaveClass(/mobile-search-active/);
   await expect(searchPanel).toHaveCSS('position', 'fixed');
@@ -586,7 +483,7 @@ test('scrolls to the mobile map after selecting an address from search focus mod
   await page.getByRole('option', { name: /Appelvinkstraat 12/ }).click();
 
   await expect(page.locator('body')).not.toHaveClass(/mobile-search-active/);
-  await expect.poll(async () => Math.round((await mapShell.boundingBox()).y)).toBe(0);
+  await expect.poll(async () => Math.round((await mapShell.boundingBox()).y)).toBe(Math.round((await page.locator("#decision").boundingBox()).height));
 });
 
 test('serves place-specific SEO metadata from clean place URLs', async ({ page }) => {
@@ -597,25 +494,23 @@ test('serves place-specific SEO metadata from clean place URLs', async ({ page }
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Tuitjenhorn/);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', `${SITE_URL}tuitjenhorn/`);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', 'http://127.0.0.1:8000/favicon.svg');
-  await expect(page.locator('#story-title')).toHaveText('Werkelijke loopafstand naar restafvalcontainers in dorpskernen gemeente Schagen');
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', originOf(page)+'/favicon.svg');
+  await expect(page.locator('#decision')).toBeHidden();
   await expect(page.locator('#app-title')).toContainText('Tuitjenhorn');
   await expect(page.locator('#coverage-summary')).toContainText('adressen binnen bebouwde kom');
-  await expect(page.getByRole('link', { name: 'Bekijk uitgebreide analyses' })).toHaveAttribute('href', 'http://127.0.0.1:8000/analyses/');
-  await expect(page.getByRole('link', { name: 'Bekijk methodiek en onderzoeksbasis' })).toHaveAttribute('href', 'http://127.0.0.1:8000/methodiek/');
+  await expect(page.getByRole('link', { name: 'Bekijk uitgebreide analyses' })).toHaveAttribute('href', originOf(page)+'/analyses/');
+  await expect(page.getByRole('link', { name: 'Bekijk methodiek en onderzoeksbasis' })).toHaveAttribute('href', originOf(page)+'/methodiek/');
 });
 
 test('replaces query place URLs with clean place URLs', async ({ page }) => {
   await page.goto('/?plaats=tuitjenhorn');
 
   await expect(page).toHaveURL(/\/tuitjenhorn\/$/);
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', 'http://127.0.0.1:8000/favicon.svg');
-  await expect(page.locator('#story-title')).toHaveText('Werkelijke loopafstand naar restafvalcontainers in dorpskernen gemeente Schagen');
-  await page.getByRole('link', { name: 'Bekijk mijn loopafstand' }).click();
+  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', originOf(page)+'/favicon.svg');
+  await expect(page.locator('#decision')).toBeHidden();
   await expect(page.locator('#app-title')).toContainText('Tuitjenhorn');
   await page.getByRole('link', { name: 'Bekijk methodiek en onderzoeksbasis' }).click();
-  await expect(page).toHaveURL('http://127.0.0.1:8000/methodiek/');
+  await expect(page).toHaveURL(originOf(page)+'/methodiek/');
   await expect(page.getByRole('heading', { name: 'Methodiek en onderzoeksbasis' })).toBeVisible();
 });
 
@@ -851,7 +746,10 @@ test('only shows the no-route filter when a place has addresses without a route'
   await noRoute.click();
   await expect(page.locator('#coverage-filter-status')).toHaveText('1 adres uitgelicht.');
 
+  const reload = page.waitForResponse('**/data/places/warmenhuizen/house-map.json');
   await placeSelect.selectOption('warmenhuizen');
+  await (await reload).finished();
+  await expect(placeSelect).toBeEnabled();
   await expect(noRoute).toBeHidden();
   await expect(page.getByRole('button', { name: 'Wis filters' })).toBeDisabled();
 });
@@ -1074,84 +972,11 @@ test('opens and closes the mobile sidebar', async ({ page }) => {
   await expect(toggle).toHaveAttribute('aria-label', 'Menu openen');
 });
 
-test('opens address feedback entry point with privacy-safe Tally hidden fields', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.__tallyLoadEmbedsCalls = 0;
-    window.Tally = {
-      loadEmbeds: () => {
-        window.__tallyLoadEmbedsCalls += 1;
-        document.querySelectorAll('iframe[data-tally-src]:not([src])').forEach((iframe) => {
-          iframe.src = iframe.dataset.tallySrc;
-        });
-      }
-    };
-  });
-
-  await page.goto('/warmenhuizen/#kaart');
-  await page.locator('meta[name="app-base-path"]').evaluate((meta) => {
-    meta.setAttribute('content', './');
-  });
-
-  const search = page.getByRole('combobox', { name: 'Zoek je adres' });
-  await search.fill('Appelvinkstraat 12');
-  await page.getByRole('option', { name: /Appelvinkstraat 12/ }).click();
-
-  const surveyButton = page.getByRole('button', { name: 'Vul de enquête in' });
-  await expect(surveyButton).toBeVisible();
-  await expect(surveyButton).not.toHaveAttribute('data-tally-open', 'WODW1v');
-  await expect(surveyButton).toHaveAttribute('data-tally-street', 'Appelvinkstraat');
-
-  await surveyButton.click();
-
-  const dialog = page.getByRole('dialog', { name: 'Enquête over containers' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Enquête sluiten' })).toBeVisible();
-
-  const frame = dialog.locator('iframe.tally-survey-frame');
-  const tallySrc = await frame.getAttribute('data-tally-src');
-  const tallyUrl = new URL(tallySrc);
-  expect(tallyUrl.origin).toBe('https://tally.so');
-  expect(tallyUrl.pathname).toBe('/embed/WODW1v');
-  expect(tallyUrl.searchParams.has('alignLeft')).toBe(false);
-  expect(tallyUrl.searchParams.get('transparentBackground')).toBe('1');
-  expect(tallyUrl.searchParams.get('dynamicHeight')).toBe('1');
-  expect(Object.fromEntries(tallyUrl.searchParams)).toMatchObject({
-    place: 'Warmenhuizen',
-    street: 'Appelvinkstraat',
-    coverage_status: expect.any(String),
-    walking_distance_m: expect.any(String),
-    walking_duration_s: expect.any(String),
-    container_id: expect.any(String)
-  });
-  expect(tallyUrl.searchParams.has('address')).toBe(false);
-  expect(tallyUrl.searchParams.has('house_number')).toBe(false);
-  expect(tallyUrl.searchParams.has('postcode')).toBe(false);
-  expect(Array.from(tallyUrl.searchParams.values())).not.toContain('Appelvinkstraat 12');
-  await expect(frame).toHaveAttribute('src', tallySrc);
-  expect(await page.evaluate(() => window.__tallyLoadEmbedsCalls)).toBe(1);
-
-  await dialog.getByRole('button', { name: 'Enquête sluiten' }).click();
-  await expect(page.locator('.tally-survey-dialog')).toHaveCount(0);
-  await expect(surveyButton).toBeFocused();
-
-  await surveyButton.click();
-  await expect(dialog).toBeVisible();
-  await page.evaluate(() => {
-    window.dispatchEvent(new MessageEvent('message', {
-      origin: 'https://tally.so',
-      data: JSON.stringify({
-        event: 'Tally.FormSubmitted',
-        payload: { formId: 'WODW1v' }
-      })
-    }));
-  });
-  await expect(page).toHaveURL(/\/terugkoppeling\/\?returnTo=%2Fwarmenhuizen%2F%23kaart$/);
-  await expect(page.getByRole('link', { name: 'Terug naar de kaart' })).toHaveAttribute('href', '/warmenhuizen/#kaart');
-});
-
 test('returns to the submitted village from the feedback page', async ({ page }) => {
   await page.goto('/terugkoppeling/?returnTo=%2Ftuitjenhorn%2F%23kaart');
 
   await expect(page.getByRole('heading', { name: 'Dank voor je reactie' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Terug naar de kaart' })).toHaveAttribute('href', '/tuitjenhorn/#kaart');
 });
+
+function originOf(page){return new URL(page.url()).origin}

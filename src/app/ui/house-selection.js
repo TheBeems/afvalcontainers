@@ -18,10 +18,7 @@ import { hasRestafvalStream } from '../../shared/containers.js';
 import { escapeHtml } from '../../shared/html.js';
 import { formatDuration, formatMeters } from '../../shared/format.js';
 import { isValidRouteGeometry } from '../../shared/geometry.js';
-import {
-  buildTallySurveyButtonMarkup,
-  openTallySurvey
-} from '../services/tally-survey.js';
+import { houseLink } from '../../bezwaar/decision.js';
 
 export function createHouseSelection(context, api) {
   const { elements, mapContext, state } = context;
@@ -155,7 +152,7 @@ export function createHouseSelection(context, api) {
 
       <div class="${bodyClass} selected-house-body">
         ${buildMainResultCard(house, ranking)}
-        ${buildTallySurveyButtonMarkup(house, ranking, api.getActivePlaceCity())}
+        ${houseLink(house, ranking)}
         ${buildAlternativeContainersMarkup(ranking)}
       </div>
     `;
@@ -363,7 +360,6 @@ export function createHouseSelection(context, api) {
     elements.houseMapInfo.open = !state.houseInfoCollapsed;
     elements.houseMapInfo.innerHTML = buildSelectedHouseSummaryMarkup(house, ranking, 'map-collapsible-body');
     bindHouseMapInfoContainerButtons();
-    bindHouseMapInfoSurveyButton();
   }
 
   function selectContainerFromHouseInfo(containerId) {
@@ -380,20 +376,6 @@ export function createHouseSelection(context, api) {
       button.addEventListener('click', () => {
         selectContainerFromHouseInfo(button.dataset.containerId);
       });
-    });
-  }
-
-  function bindHouseMapInfoSurveyButton() {
-    const button = elements.houseMapInfo.querySelector('[data-survey-button]');
-
-    if (!button) {
-      return;
-    }
-
-    button.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      void openTallySurvey(button, api.setCoverageStatus);
     });
   }
 
@@ -494,7 +476,7 @@ export function createHouseSelection(context, api) {
         return routeCounts;
       }
 
-      api.setCoverageStatus(`Adres geselecteerd: ${routeText} op de kaart.`, 'success');
+      api.setCoverageStatus(`Adres geselecteerd: ${routeText} op de kaart. ${house.nearestContainerId?.startsWith('WH') ? 'Lokale schets, kan afwijken van de onderzoeksafstand.' : ''}`, 'success');
       return routeCounts;
     }
 
@@ -656,7 +638,6 @@ export function createHouseSelection(context, api) {
     renderHouseMapInfo,
     selectContainerFromHouseInfo,
     bindHouseMapInfoContainerButtons,
-    bindHouseMapInfoSurveyButton,
     renderSelectedHouseMarker,
     getChangedContainerLiveRouteStatus,
     renderHouseSelection,

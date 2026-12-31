@@ -1,0 +1,70 @@
+{
+  "name": "wh-bezwaar-local",
+  "main": "index.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Campaign"
+      ]
+    }
+  ],
+  "env": {
+    "production": {
+      "name": "wh-bezwaar-production",
+      "workers_dev": true,
+      "vars": {
+        "MODE": "production",
+        "ENABLED": "no",
+        "ORIGIN": "https://afvalcontainers-warmenhuizen.nl"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "CAMPAIGN",
+            "class_name": "Campaign"
+          }
+        ]
+      }
+    },
+    "staging": {
+      "name": "wh-bezwaar-staging",
+      "assets": {
+        "directory": "../.codex/staging-site",
+        "binding": "ASSETS",
+        "run_worker_first": true
+      },
+      "preview_urls": false,
+      "workers_dev": true,
+      "vars": {
+        "MODE": "staging",
+        "ENABLED": "no",
+        "ACCESS_ISSUER": "https://square-frog-9451.cloudflareaccess.com",
+        "ACCESS_AUD": "6f8fa11496e08d3bd10d0e5b1626d8f9911b9d5887a1ec1a24cd3a17eb223399",
+        "ORIGIN": "https://wh-bezwaar-staging.mjn-beemsterboer.workers.dev"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "CAMPAIGN",
+            "class_name": "Campaign"
+          }
+        ]
+      }
+    }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CAMPAIGN",
+        "class_name": "Campaign"
+      }
+    ]
+  }
+}

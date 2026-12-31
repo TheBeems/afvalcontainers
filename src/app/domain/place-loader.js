@@ -210,7 +210,9 @@ export function createPlaceLoader(context, api) {
     updateIconLinks();
 
     if (elements.appTitle) {
-      elements.appTitle.textContent = title;
+      document.body.classList.toggle('other-place', place.id !== 'warmenhuizen');
+      elements.appTitle.textContent = place.id === 'warmenhuizen' ? 'Wat betekent dit voor jou?' : title;
+      window.dispatchEvent(new Event('resize'));
     }
 
     elements.placeNameElements?.forEach((element) => {

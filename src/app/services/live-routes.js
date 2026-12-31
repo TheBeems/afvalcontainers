@@ -60,6 +60,12 @@ export function createLiveRoutes(context, api) {
 
   async function fetchLiveRoute(house, container) {
     const currentContainer = getCurrentContainer(container);
+    if(currentContainer.id.startsWith('WH')){
+      const {network}=await import('../../bezwaar/routes.js');
+      const route=(await network()).route(house,currentContainer);
+      if(!route)throw new Error('Geen lokale routeschets beschikbaar');
+      return {routeGeometry:route.points,walkingDistance:route.meters,walkingDuration:computeWalkingDurationSeconds(route.meters)};
+    }
     const coordinates = `${house.lon},${house.lat};${currentContainer.lon},${currentContainer.lat}`;
     const url = `${OSRM_BASE_URL}/route/v1/${OSRM_PROFILE}/${coordinates}?overview=simplified&geometries=geojson`;
     const response = await fetch(url, {
@@ -145,7 +151,7 @@ export function createLiveRoutes(context, api) {
 
     if (liveRoute.status === 'fulfilled') {
       return {
-        label: 'live fallback',
+        label: container.id.startsWith('WH') ? 'lokale routeschets' : 'live fallback',
         details: `${formatMeters(liveRoute.walkingDistance)} - ${formatDuration(liveRoute.walkingDuration)}`
       };
     }

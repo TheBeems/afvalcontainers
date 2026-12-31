@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Bezwaarhulp | Dorpsraad Warmenhuizen</title>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/">← Kaart</a><b>Dorpsraad Warmenhuizen</b
+        ><a href="/bezwaar/veelgestelde-vragen/" target="_blank" rel="noopener">Veelgestelde vragen</a>
+      </nav>
+    </header>
+    <main>
+      <div id="deadline"></div>
+      <div id="steps"></div>
+      <section id="view" tabindex="-1">Gegevens laden…</section>
+      <p role="status" id="status"></p>
+      <div id="verification" hidden><button type="button">Controle annuleren</button></div>
+      <details id="privacy">
+        <summary>Privacy bij de schrijfhulp</summary>
+        <p>Bij Zelf schrijven blijft je verhaal in je browser. Kies je voor AI, dan verwerkt Cloudflare je tekst en locatiecodes en controleert Turnstile je browser en netwerk op misbruik. OpenAI ontvangt de codes en alles wat je zelf in het tekstvak zet. Je adreskeuze, foto's en briefvelden sturen we niet mee.</p>
+        <p>Onze gebruiksteller bewaart tijdelijk versleuteld afgeleide kenmerken van je IP-adres en een willekeurige browsercode. Die code blijft in deze browser tot je de sitegegevens wist. De teller ruimt kenmerken na 24 tot 25 uur op. We bewaren totalen zonder bezwaartekst.</p>
+        <p>OpenAI kan inhoud voor misbruikcontrole doorgaans tot 30 dagen bewaren. Controleer je concept altijd zelf. Alleen jij dient het in bij de gemeente.</p>
+        <a href="https://developers.openai.com/api/docs/guides/your-data">OpenAI en gegevens</a> · <a href="https://developers.cloudflare.com/turnstile/reference/turnstile-privacy-addendum/">Cloudflare Turnstile</a>
+      </details>
+      <footer>
+        <button id="save">Concept bewaren</button
+        ><label class="btn">Concept openen<input type="file" id="load" accept=".json" /></label
+        ><button id="clear">Gegevens wissen</button>
+        <p>
+          Alleen als je OpenAI kiest, delen we je toelichting en locatiecodes. Een gedownload concept bevat
+          ook je foto’s en persoonlijke tekst. Bewaar het privé. Wissen verwijdert geen downloads of
+          gekopieerde tekst.
+        </p>
+        <a href="https://www.schagen.nl/bezwaar-en-beroep" target="_blank" rel="noopener"
+          >Procedure bij Schagen ↗</a
+        >
+        · <a href="/methodiek/" target="_blank" rel="noopener">Onderzoeksmethode</a>
+      </footer>
+    </main>
+  </body>
+</html>

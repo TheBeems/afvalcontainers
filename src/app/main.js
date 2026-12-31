@@ -1,6 +1,4 @@
 import '../styles.css';
-import { bindStoryIntroEvents } from './ui/story-intro.js';
-import { initLazyStoryMedia } from './ui/lazy-story-media.js';
 import { createSearch } from './ui/search.js';
 
 let mapAppModulePromise = null;
@@ -22,17 +20,10 @@ function handleMapStartError(error) {
 }
 
 function start() {
-  let storyControls = null;
+  initDecision();
   const search = createSearch({
     onResultSelected({ placeId, houseId }) {
-      const mapRequest = storyControls?.completeStoryIntro({
-        mapRequestOptions: {
-          selectedHouseId: houseId,
-          selectedPlaceId: placeId
-        }
-      });
-
-      return mapRequest || loadMapApp({
+      return loadMapApp({
         selectedHouseId: houseId,
         selectedPlaceId: placeId
       }).catch(handleMapStartError);
@@ -40,13 +31,6 @@ function start() {
   });
 
   search.initSearch();
-  initLazyStoryMedia();
-  storyControls = bindStoryIntroEvents({
-    onMapRequested({ focusSearch = false, ...mapOptions } = {}) {
-      return loadMapApp({ focusSearchAfterStart: focusSearch, ...mapOptions }).catch(handleMapStartError);
-    }
-  });
-
   loadMapApp().catch(handleMapStartError);
 
   window.requestAnimationFrame(() => {
@@ -57,3 +41,6 @@ function start() {
 }
 
 start();
+
+import { initDecision } from '../bezwaar/decision.js';
+import '../bezwaar/banner.css';

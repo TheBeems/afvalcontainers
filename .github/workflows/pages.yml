@@ -33,6 +33,9 @@ jobs:
         run: npm ci
 
       - name: Check
+        env:
+          WH_API: https://wh-bezwaar-production.mjn-beemsterboer.workers.dev
+          WH_SITEKEY: 0x4AAAAAAHLCmisyMTBfW7Jc
         run: npm run check
 
       - name: Setup Pages

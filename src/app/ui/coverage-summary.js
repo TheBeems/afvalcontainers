@@ -109,7 +109,7 @@ export function createCoverageSummary(context) {
     elements.coverageSummary.hidden = false;
     elements.coverageSummary.innerHTML = `
       ${buildSummaryStat(totalAddresses, addressLabel)}
-      ${buildSummaryStat(containerCount, 'containers')}
+      ${buildSummaryStat(containerCount, state.containers.some(c=>c.id==='WH01')?'containers (24 nieuw, 9 openbaar bestaand, 2 privé)':'containers')}
       ${distanceStats}
       <div class="summary-meta">
         Gegenereerd: ${escapeHtml(formatTimestamp(state.coverage?.generatedAt))}

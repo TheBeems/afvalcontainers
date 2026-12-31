@@ -6,3 +6,12 @@ playwright-report/
 test-results/
 .env
 data/survey/
+
+results-*/
+
+.env.local
+
+.wrangler/
+.dev.vars*
+.env.*
+

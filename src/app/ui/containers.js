@@ -1,3 +1,4 @@
+import { locationLink } from '../../bezwaar/decision.js';
 import {
   CONTAINER_LONG_PRESS_MS,
   INITIAL_CONTAINER_BOUNDS_MAX_ZOOM,
@@ -119,6 +120,7 @@ export function createContainersUi(context, api) {
           ${categoryPills}
           ${api.buildContainerAccessPill(container)}
         </div>
+        ${locationLink(container)}
         ${coverageCirclesLine}
         ${nearestHouseCountLine}
         ${hvcContainerIdLine}

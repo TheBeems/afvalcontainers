@@ -1,5 +1,4 @@
-import { checkResearch } from './research.mjs';
-import { buildOptimization } from './optimization.mjs';
+import { sites } from '../../src/bezwaar/decision.js';
 import { copyFile, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { build as viteBuild } from 'vite';
@@ -37,7 +36,7 @@ import {
 } from '../../src/shared/seo.js';
 
 export const projectRoot = resolve(import.meta.dirname, '../..');
-export const distDir = resolve(projectRoot, 'dist');
+export const distDir = resolve(projectRoot, process.env.WH_STAGING === '1' ? '.codex/staging-site' : 'dist');
 
 const seoBlockPattern = /  <!-- SEO_META_START -->[\s\S]*?  <!-- SEO_META_END -->/;
 const GOOGLE_SITE_VERIFICATION = 'ES3ubYr2R7I0_Pg-HaWZvCWxyjLok_cc0ehza4pJauU';
@@ -410,16 +409,11 @@ function applyInitialPlaceContent(html, place, coverageSummary, places) {
   let pageHtml = replaceSidebarFooterNav(html, places);
 
   pageHtml = pageHtml.replace(/(<span data-place-name>)([\s\S]*?)(<\/span>)/g, `$1${escapeHtml(place.name)}$3`);
-  pageHtml = replaceElementHtml(pageHtml, 'story-place-select', buildStoryPlaceOptions(places));
   pageHtml = replaceElementHtml(pageHtml, 'app-title', escapeHtml(getPlaceTitle(place)));
-  pageHtml = replaceElementHtml(pageHtml, 'story-gevolgen-title', `Ongeveer ${metrics.roundedLongDistancePercent}% loopt meer dan 150 meter`);
   pageHtml = pageHtml.replace(
     /aria-label="Ga naar stap 5: (?:Meer dan|Ongeveer) \d+% loopt (?:150 meter of meer|meer dan 150 meter)"/,
     `aria-label="Ga naar stap 5: Ongeveer ${metrics.roundedLongDistancePercent}% loopt meer dan 150 meter"`
   );
-  pageHtml = replaceElementHtml(pageHtml, 'story-long-distance-count', metrics.longDistanceCount.toLocaleString('nl-NL'));
-  pageHtml = replaceElementHtml(pageHtml, 'story-total-address-count', metrics.totalAddresses.toLocaleString('nl-NL'));
-  pageHtml = replaceElementHtml(pageHtml, 'story-over-reference-count', metrics.overReferenceCount.toLocaleString('nl-NL'));
   pageHtml = replaceElementHtml(pageHtml, 'intro-long-distance-count', metrics.longDistanceCount.toLocaleString('nl-NL'));
   pageHtml = replaceElementHtml(pageHtml, 'intro-total-address-count', metrics.totalAddresses.toLocaleString('nl-NL'));
   pageHtml = replaceElementHtml(pageHtml, 'intro-long-distance-percent', metrics.longDistancePercent);
@@ -783,7 +777,7 @@ ${seoBlock}
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
       <a href="../analyses/">Analyses</a>
-      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
+      <a href="../bezwaar/">Bezwaar en procedure</a>
       <a href="../enquete/">Enquête</a>
       <a href="../terugkoppeling/">Terugkoppeling</a>
     </nav>
@@ -797,7 +791,7 @@ ${seoBlock}
 
     <h2>Hoe wordt de afstand berekend?</h2>
     <p>Adressen komen uit PDOK BAG en de grens van de bebouwde kom uit PDOK BRT TOP10NL. Containerlocaties worden per dorp handmatig beheerd. Per adres selecteert de generator eerst de zes hemelsbreed dichtste toegankelijke rest- en semi-restcontainers. OSRM vergelijkt vervolgens de loopafstanden van deze kandidaten; de beste drie worden opgeslagen en de beste route bepaalt de kleur van het adres.</p>
-    <p>Bij nieuw gegenereerde datasets wordt ieder BAG-adres aan een verblijfsobject gekoppeld en alleen behouden wanneer het gebruiksdoel <code>woonfunctie</code> bevat. Gemengde functies tellen mee; woonfunctie bewijst niet dat een adres momenteel bewoond is. De berekende looptijd is een schatting bij 4 km per uur. Wanneer alleen de getekende routegeometrie ontbreekt, kan de browser die live via OSRM ophalen zonder de opgeslagen afstand of categorie te wijzigen.</p>
+    <p>Bij nieuw gegenereerde datasets wordt ieder BAG-adres aan een verblijfsobject gekoppeld en alleen behouden wanneer het gebruiksdoel <code>woonfunctie</code> bevat. Gemengde functies tellen mee; woonfunctie bewijst niet dat een adres momenteel bewoond is. De berekende looptijd is een schatting bij 4 km per uur. In Warmenhuizen blijven de 2.581 adressen in de analyse, inclusief de zeven adressen bij De Huisweid die voor de afzonderlijke spreidingsstudie buiten beschouwing bleven. De kaart tekent indicatieve routes op een lokaal OpenStreetMap-netwerk (december 2026) met rechte aansluitingen op de dichtstbijzijnde weg. De schets kan afwijken van de opgeslagen OSRM-afstand en bewijst geen toegang of veilige doorgang. Voor andere dorpen kan de browser ontbrekende routelijnen bij OSRM opvragen.</p>
 
     <p>De routeplanner koppelt het adrespunt en de container aan het loopnetwerk. Alleen de afstand tussen die twee aansluitpunten telt mee. De stukken van de voordeur naar het pad en van het pad naar de container kunnen ontbreken. Liggen beide aansluitpunten dicht bij elkaar, dan kan de berekende afstand zelfs korter zijn dan de hemelsbrede afstand tussen de kaartpunten.</p>
 
@@ -1935,7 +1929,7 @@ ${seoBlock}
   <main>
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
-      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
+      <a href="../bezwaar/">Bezwaar en procedure</a>
       <a href="../enquete/">Enquête</a>
       <a href="../methodiek/">Methodiek</a>
       <a href="../terugkoppeling/">Terugkoppeling</a>
@@ -2150,7 +2144,7 @@ ${seoBlock}
     <nav aria-label="Hoofdnavigatie">
       ${buildPlaceMapLinks(places, '../')}
       <a href="../analyses/">Analyses</a>
-      <a href="../optimalisatie/fases/">Spreiding Warmenhuizen</a>
+      <a href="../bezwaar/">Bezwaar en procedure</a>
       <a href="../enquete/">Enquête</a>
       <a href="../methodiek/">Methodiek</a>
     </nav>
@@ -2244,8 +2238,8 @@ async function writeSitemap(places) {
   const urls = [
     ...placeEntries,
     { url: getAnalysesUrl(), lastmod: latestPlaceLastmod },
-    { url: SITE_URL + 'optimalisatie/', lastmod: latestPlaceLastmod },
-    { url: SITE_URL + 'optimalisatie/fases/', lastmod: latestPlaceLastmod },
+    { url: SITE_URL + 'bezwaar/', lastmod: latestPlaceLastmod },
+    ...sites.map(c=>({url:SITE_URL+'bezwaar/'+c.id.toLowerCase()+'/',lastmod:latestPlaceLastmod})),
     { url: getSurveyUrl(), lastmod: null },
     { url: getMethodologyUrl(), lastmod: null },
     { url: getFeedbackUrl(), lastmod: null }
@@ -2270,12 +2264,11 @@ export async function buildSite() {
     throw new Error('No publishable places found. Add complete runtime data under data/places/<id>/ before building.');
   }
   await viteBuild({
+    build: {outDir: distDir},
     configFile: resolve(projectRoot, 'vite.config.js')
   });
   await copyRuntimeData(places, configuredPlaces);
-  await buildOptimization(distDir);
-  await checkResearch(resolve(projectRoot, "data/research"));
-  await copyProjectDirectory(resolve(projectRoot, 'data/research'));
+  await buildObjections(distDir);
   await copySeoAssets();
   await writeSeoPages(places, configuredPlaces);
   await writeRobotsTxt();
@@ -2284,3 +2277,5 @@ export async function buildSite() {
   await writeFile(resolve(distDir, '.nojekyll'), '', 'utf8');
   console.log(`Built static site in ${distDir}`);
 }
+
+import { buildObjections } from './objections.mjs';
