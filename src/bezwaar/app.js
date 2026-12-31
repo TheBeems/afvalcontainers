@@ -3,7 +3,7 @@ import {generate,available} from './ai-client.js';
 import { sites, byId, official, source, reference, term, formUrl, today } from './decision.js';
 import { escapeHtml as esc } from '../shared/html.js';
 import { questions } from './content.js';
-import { network, nearestSites } from './routes.js';
+import { network } from './routes.js';
 import { draw, altInfo } from './plan.js';
 import { place, description, empty, entry, readDraft } from './model.js';
 
@@ -20,7 +20,8 @@ let s = empty(),
   dirty = false,
   busy = false,
   timer;
-const home = () => addresses.find((a) => a.address === s.address);
+let mapHome;
+const home = () => mapHome?.address === s.address ? mapHome : addresses.find((a) => a.address === s.address);
 const selected = () => s.ids.map((id) => byId.get(id));
 const field = (k, label, value = '', type = 'text') =>
   `<label>${esc(label)}<input data-key="${k}" type="${type}" value="${esc(value)}"></label>`;
@@ -90,11 +91,9 @@ function locations() {
     ${home() ? '<details><summary>Woonadres wijzigen</summary>' + address + '</details>' : address}
     <div id="nearby">${nearby()}</div>`;
 }
-const suggestions = new WeakMap();
 function nearby() {
   const a = home();
-  if (a && !suggestions.has(a)) suggestions.set(a, nearestSites(a, sites, net));
-  const routes = suggestions.get(a) || [];
+  const routes = a?.routes || [];
   const available = sites.filter((c) => !s.ids.includes(c.id) && !routes.some(r => r.id === c.id));
   const picker = `<label>Locatie<select id="picker"><option value="">Kies een straat of code</option>${available
     .sort((a, b) => a.address.localeCompare(b.address, 'nl', { numeric: true }))
@@ -105,12 +104,12 @@ function nearby() {
   if (!a) return more;
   return `<h2>Nieuwe locaties bij jou in de buurt</h2>
     <p>Vanaf ${esc(a.address)}</p>
-    ${routes.map(({id, walkingDistance, estimated}) => {
+    ${routes.map(({id, walkingDistance}) => {
       const chosen = s.ids.includes(id);
       const code = official(id);
       return `<button type="button" class="near" data-do="${chosen ? 'drop' : 'pick'}:${id}" aria-pressed="${chosen}">
         <span><strong>${code}</strong> · ${esc(byId.get(id).address)}
-        <small>${Math.round(walkingDistance)} m lopen${estimated ? ' (schatting)' : ''}</small></span>
+        <small>${Math.round(walkingDistance)} m lopen</small></span>
         <span>${chosen ? '✓ Gekozen' : 'Kies'}</span></button>`;
     }).join('')}${more}`;
 }
@@ -427,11 +426,12 @@ async function start() {
     return;
   }
   if (deadline()) return;
-  [addresses, net] = await Promise.all([fetch('/bezwaar/addresses.json').then((r) => r.json()), network()]);
+  [addresses, net] = await Promise.all([fetch('/bezwaar/addresses.json?new=24').then((r) => r.json()), network()]);
   try {
     const id = sessionStorage.getItem('wh-once');
     sessionStorage.removeItem('wh-once');
-    s.address = addresses.find((a) => a.id === id)?.address || '';
+    mapHome = addresses.find((a) => a.id === id);
+    s.address = mapHome?.address || '';
   } catch {}
 
   if (byId.has(slug.toUpperCase())) select(slug.toUpperCase(), true);

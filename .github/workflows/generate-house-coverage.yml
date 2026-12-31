@@ -21,6 +21,10 @@ on:
         description: 'Prefetch and store route geometries'
         type: boolean
         default: false
+      objections_only:
+        description: 'Alleen loopafstanden voor de bezwaarhulp (Warmenhuizen)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -32,13 +36,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  preview-objections:
+    if: github.ref != 'refs/heads/main' && inputs.objections_only && inputs.place == 'warmenhuizen' && !inputs.include_route_geometries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run generate:objection-routes
+      - run: npm run check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: objection-routes
+          path: data/objection-routes.json
+          if-no-files-found: error
+          retention-days: 2
+
   generate-and-deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      - name: Controleer selectie
+        if: inputs.objections_only && (inputs.place != 'warmenhuizen' || inputs.include_route_geometries)
+        run: |
+          echo "::error::Kies Warmenhuizen zonder routegeometrie voor alleen de bezwaarhulp."
+          exit 1
+
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -54,6 +87,7 @@ jobs:
         run: npm ci
 
       - name: Generate house coverage
+        if: ${{ !inputs.objections_only }}
         env:
           PLACE_ID: ${{ inputs.place }}
         run: |
@@ -63,10 +97,14 @@ jobs:
           fi
           node scripts/generate-house-coverage.mjs "${args[@]}"
 
-      - name: Generate split browser data
-        run: npm run generate:coverage-split
+      - name: Bereken loopafstanden naar alle nieuwe locaties
+        if: inputs.place == 'warmenhuizen'
+        run: npm run generate:objection-routes
 
       - name: Check generated data and build
+        env:
+          WH_API: https://wh-bezwaar-production.mjn-beemsterboer.workers.dev
+          WH_SITEKEY: 0x4AAAAAAHLCmisyMTBfW7Jc
         run: npm run check
 
       - name: Check for changes
@@ -74,13 +112,13 @@ jobs:
         env:
           PLACE_ID: ${{ inputs.place }}
         run: |
-          changed_files="$(git status --porcelain -- \
-            "data/places/${PLACE_ID}/house-coverage.json" \
-            "data/places/${PLACE_ID}/coverage-summary.json" \
-            "data/places/${PLACE_ID}/house-map.json" \
-            "data/places/${PLACE_ID}/address-index.compact.json" \
-            "data/places/${PLACE_ID}/house-details")"
-          if [ -z "$changed_files" ]; then
+          if [ "$PLACE_ID" = warmenhuizen ]; then
+            git add data/objection-routes.json
+          fi
+          if [ "${{ inputs.objections_only }}" != "true" ]; then
+            git add "data/places/${PLACE_ID}/"{house-coverage.json,coverage-summary.json,house-map.json,address-index.compact.json,house-details}
+          fi
+          if git diff --cached --quiet; then
             echo "no_changes=true" >> $GITHUB_OUTPUT
           else
             echo "no_changes=false" >> $GITHUB_OUTPUT
@@ -93,17 +131,8 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add "data/places/${PLACE_ID}/house-coverage.json"
-          git add "data/places/${PLACE_ID}/coverage-summary.json"
-          git add "data/places/${PLACE_ID}/house-map.json"
-          git add "data/places/${PLACE_ID}/address-index.compact.json"
-          git add "data/places/${PLACE_ID}/house-details"
           git commit -m "Auto-generated ${PLACE_ID} house coverage on ${{ github.sha }}"
           git push https://x-access-token:${{ github.token }}@github.com/TheBeems/afvalcontainers.git HEAD:main
-
-      - name: Build site
-        if: steps.git-check.outputs.no_changes == 'false'
-        run: npm run build
 
       - name: Setup Pages
         if: steps.git-check.outputs.no_changes == 'false'

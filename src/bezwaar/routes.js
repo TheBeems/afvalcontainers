@@ -1,25 +1,6 @@
 // Indicatieve route op lokale OSM-wegen. Geen wijziging van de batchafstanden.
 export const distance = (a, b) => Math.hypot((a.lat - b.lat) * 111250, (a.lon - b.lon) * 67500);
 let loading;
-// Behoud de gepubliceerde top drie. Vul alleen plaatsen van bestaande
-// containers aan met de kortste lokale routes naar nieuwe locaties.
-export function nearestSites(home, sites, net) {
-  const known = home.routes.filter(r => Number.isFinite(r.walkingDistance) && sites.some(c => c.id === r.id));
-  const byDistance = (a, b) => a.walkingDistance - b.walkingDistance;
-  known.sort(byDistance);
-  if (known.length === 3) return known;
-  const needed = 3 - known.length;
-  const extra = [];
-  for (const site of sites.filter(c => !known.some(r => r.id === c.id))
-    .sort((a, b) => distance(home, a) - distance(home, b))) {
-    if (extra.length >= needed && distance(home, site) > extra[needed - 1].walkingDistance + 1) break;
-    const route = net.route(home, site);
-    if (!route) continue;
-    extra.push({ id: site.id, walkingDistance: route.meters, estimated: true });
-    extra.sort(byDistance);
-  }
-  return known.concat(extra.slice(0, needed)).sort(byDistance);
-}
 export function network() {
   return (loading ??= fetch('/bezwaar/walkways.json')
     .then((r) => r.json())

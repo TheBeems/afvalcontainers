@@ -2,6 +2,7 @@ import { cp } from "node:fs/promises";
 import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
 import { sites, official } from "../../src/bezwaar/decision.js";
 import { escapeHtml } from "../../src/shared/html.js";
+import { objectionAddresses } from "../objection-routes.mjs";
 export async function buildObjections(dir) {
   await cp("data/research/tiles", dir + "/data/research/tiles", {
     recursive: true,
@@ -34,19 +35,7 @@ export async function buildObjections(dir) {
   const { houses } = JSON.parse(
     await readFile("data/places/warmenhuizen/house-coverage.json"),
   );
-  const data = houses.map(({ id, address, lat, lon, nearestContainers }) => ({
-    id,
-    address,
-    lat,
-    lon,
-    routes: nearestContainers.map(
-      ({ id, walkingDistance, straightDistance }) => ({
-        id,
-        walkingDistance,
-        straightDistance,
-      }),
-    ),
-  }));
+  const data = await objectionAddresses(houses);
   if (sites.length !== 24 || new Set(sites.map((c) => c.id)).size !== 24)
     throw Error("Controleer de 24 locaties");
   await writeFile(root + "/addresses.json", JSON.stringify(data));

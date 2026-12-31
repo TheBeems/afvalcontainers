@@ -111,7 +111,7 @@ export const questions = [
   ],
   [
     'Hoe betrouwbaar is de afstand?',
-    'Onze analyse gebruikt adrespunten en maximaal drie berekende loopafstanden. De lokale schets gebruikt een ander netwerk en rechte aansluitingen. Controleer buiten vanaf de perceelgrens, ook op obstakels. 275 meter is een streven en 150 meter een onderzoeksgrens.',
+    'De bezwaarhulp toont de drie kortste loopafstanden vanaf je adrespunt naar de 24 nieuwe locaties, berekend met OSRM. Op de dorpskaart tellen ook bestaande containers mee. De routeschets gebruikt een ander netwerk en rechte aansluitingen. Controleer buiten vanaf de perceelgrens, ook op obstakels. 275 meter is een streven en 150 meter een onderzoeksgrens.',
   ],
   [
     'Hoe dien ik in en wat kost het?',

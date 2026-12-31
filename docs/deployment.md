@@ -19,10 +19,12 @@ Bij een pull request stopt de workflow na de controle. Bij een push naar `main` 
 
 1. genereert de volledige coverage voor het gekozen dorp;
 2. kan optioneel routegeometrieën vooraf ophalen;
-3. maakt de gesplitste browserdata aan;
-4. voert `npm run check` uit;
+3. berekent voor Warmenhuizen ook de loopafstanden naar alle 24 nieuwe locaties;
+4. maakt de gesplitste browserdata aan en bouwt de website met `npm run check`;
 5. commit gewijzigde coverage-bestanden rechtstreeks naar `main`;
-6. bouwt en deployt wanneer data is gewijzigd.
+6. publiceert de gecontroleerde build wanneer data is gewijzigd.
+
+Kies op `main` het dorp `warmenhuizen`, laat routegeometrie uit en vink **Alleen loopafstanden voor de bezwaarhulp** aan om stap 1 en 2 over te slaan. Dit gebruikt de huidige adrespunten en vraagt alleen OSRM om afstanden. Bij een ontbrekende afstand of gewijzigde bronpunten blokkeert de build. De gewone Pages-build gebruikt de opgeslagen tabel zonder externe routeaanvragen.
 
 Omdat deze workflow externe publieke diensten gebruikt en rechtstreeks naar `main` schrijft, moet de gekozen plaats en gegenereerde diff na afloop bewust worden gecontroleerd.
 
@@ -38,6 +40,7 @@ Genereer daarna alleen wanneer een dataset bewust moet worden vernieuwd:
 
 ```sh
 node scripts/generate-house-coverage.mjs --place=warmenhuizen
+npm run generate:objection-routes
 npm run check
 ```
 

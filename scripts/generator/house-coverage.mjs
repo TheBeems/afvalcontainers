@@ -198,7 +198,7 @@ function sleep(ms) {
   });
 }
 
-function createRateLimiter(delayMs) {
+export function createRateLimiter(delayMs) {
   let nextRequestAt = 0;
   let queue = Promise.resolve();
 
@@ -745,7 +745,7 @@ function getUniqueCandidateContainers(jobs) {
   return Array.from(containersById.values());
 }
 
-async function fetchWalkingMatrixBatch(jobs, options) {
+export async function fetchWalkingMatrixBatch(jobs, options) {
   const destinationContainers = getUniqueCandidateContainers(jobs);
   const coordinates = [
     ...jobs.map((job) => [job.house.lon, job.house.lat]),

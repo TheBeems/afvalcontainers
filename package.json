@@ -9,6 +9,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "generate:objection-routes": "node scripts/objection-routes.mjs",
     "build": "node scripts/build-site.mjs",
     "audit:hvc-existing": "node scripts/audit-hvc-existing-containers.mjs",
     "check": "npm run check:syntax && npm run check:unit && npm run generate:coverage-split && npm run check:data && npm run build",
